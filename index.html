@@ -38,16 +38,11 @@ a{color:#0f6b57}
   <section id="caidat" hidden>
     <h2>Cài đặt</h2>
     <p class="nho">Chỉ cần làm một lần trên mỗi điện thoại.</p>
-    <label for="url">Link web tra tồn (kết thúc bằng /exec)</label>
-    <input id="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
-    <label for="ma">Mã app (tự đặt, giống thuộc tính TB_MA trong Apps Script)</label>
-    <input id="ma" autocapitalize="off" autocomplete="off">
-    <label for="appid">OneSignal App ID</label>
-    <input id="appid" autocapitalize="off" autocomplete="off">
-    <button class="nut" id="luu">Lưu và bật thông báo</button>
+    <details id="tay"><summary class="nho">Khung trắng / chưa có link? Dán link web tra tồn</summary><input id="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></details>
+    <button class="nut" id="luu">Bật thông báo</button>
     <button class="nut phu" id="cai" hidden>Cài app ra màn hình chính</button>
     <p id="tt" role="status"></p>
-    <p class="nho" id="ios" hidden>iPhone: bấm nút Chia sẻ của Safari → “Thêm vào MH chính”, mở app từ icon rồi bấm lại “Lưu và bật thông báo”. Cần iOS 16.4 trở lên.</p>
+    <p class="nho" id="ios" hidden>iPhone: bấm nút Chia sẻ của Safari → “Thêm vào MH chính”, mở app từ icon rồi bấm lại “Bật thông báo”. Cần iOS 16.4 trở lên.</p>
     <p class="nho"><a id="mo" href="#" target="_blank" rel="noopener">Mở web tra tồn không qua khung</a> (dùng khi khung bị trắng)</p>
   </section>
 </main>
@@ -56,6 +51,7 @@ a{color:#0f6b57}
   <button data-t="cd">⚙️ Cài đặt</button>
 </nav>
 <script>
+var APP_ID = 'b9b1678a-ea10-4ed4-89a8-f5c131704cd6', MA = 'tonc9a6ec08dca1';
 var $ = function (i) { return document.getElementById(i); };
 function doc(k) { try { return localStorage.getItem('scfp_' + k) || ''; } catch (e) { return ''; } }
 function ghi(k, v) { try { localStorage.setItem('scfp_' + k, v); } catch (e) {} }
@@ -74,13 +70,16 @@ function mo(t) {
 }
 [].forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { mo(b.dataset.t); }; });
 
-['url', 'ma', 'appid'].forEach(function (k) { $(k).value = doc(k); });
+$('url').value = doc('url');
+(function () { var m = /[#&]u=([^&]+)/.exec(location.hash);
+  if (m) { try { var u = atob(decodeURIComponent(m[1])); if (/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) ghi('url', u); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search); $('url').value = doc('url'); } })();
 if (ios && !daCai) $('ios').hidden = false;
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); hoan = e; $('cai').hidden = false; });
 $('cai').onclick = function () { if (hoan) { hoan.prompt(); hoan = null; $('cai').hidden = true; } };
 
 // OneSignal: chỉ tải khi đã có App ID
-if (doc('appid')) {
+{
   var s = document.createElement('script');
   s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true;
   document.head.appendChild(s);
@@ -89,30 +88,29 @@ if (doc('appid')) {
     var goc = location.pathname.replace(/[^\/]*$/, '');
     try {
       await OneSignal.init({
-        appId: doc('appid'),
+        appId: APP_ID,
         serviceWorkerPath: goc.slice(1) + 'push/onesignal/OneSignalSDKWorker.js',
         serviceWorkerParam: { scope: goc + 'push/onesignal/' }
       });
       sdk = OneSignal;
-      if (OneSignal.User.PushSubscription.optedIn) bao('✅ Thông báo đang bật trên máy này.');
+      if (OneSignal.User.PushSubscription.optedIn) { OneSignal.User.addTag('ma', MA); bao('✅ Thông báo đang bật trên máy này.'); }
     } catch (e) { bao('Không khởi động được thông báo: ' + e.message); }
   });
 }
 
 $('luu').onclick = async function () {
-  var u = $('url').value.trim(), ma = $('ma').value.trim(), id = $('appid').value.trim();
-  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return bao('Link phải bắt đầu bằng https://script.google.com/ và kết thúc bằng /exec');
-  if (!ma || !id) return bao('Điền đủ Mã app và OneSignal App ID.');
-  var doiId = id !== doc('appid');
-  ghi('url', u); ghi('ma', ma); ghi('appid', id);
-  if (doiId) return location.reload();          // nạp lại để khởi động thông báo với App ID mới
+  var u = $('url').value.trim();
+  if (u) {
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return bao('Link phải bắt đầu bằng https://script.google.com/ và kết thúc bằng /exec');
+    ghi('url', u);
+  }
   if (ios && !daCai) return bao('iPhone: hãy thêm app ra màn hình chính, mở từ icon rồi bấm lại.');
-  if (!sdk) return bao('Dịch vụ thông báo chưa sẵn sàng. Kiểm tra mạng và App ID rồi thử lại.');
+  if (!sdk) return bao('Dịch vụ thông báo chưa sẵn sàng. Kiểm tra mạng rồi thử lại.');
   try {
     await sdk.Notifications.requestPermission();
     if (!sdk.Notifications.permission) return bao('Chưa được cấp quyền. Bật quyền thông báo cho app trong Cài đặt điện thoại.');
     await sdk.User.PushSubscription.optIn();
-    sdk.User.addTag('ma', ma);
+    sdk.User.addTag('ma', MA);
     bao('✅ Đã bật thông báo trên máy này.');
   } catch (e) { bao('Lỗi bật thông báo: ' + e.message); }
 };
