@@ -7,104 +7,84 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Tồn SCFP">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font:16px/1.45 -apple-system,Roboto,sans-serif;background:#f2f5f4;color:#14231f}
-body{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
-main{flex:1;position:relative;min-height:0}
-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-section{position:absolute;inset:0;overflow:auto;padding:16px}
+html,body{margin:0;height:100%;background:#000;color:#e7ecf8;font:16px/1.45 -apple-system,Roboto,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
 [hidden]{display:none!important}
-nav{display:flex;background:#fff;border-top:1px solid #d5ddda;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;padding:13px 4px;font:inherit;color:#566}
-nav button.on{color:#0f6b57;font-weight:700}
-h2{margin:0 0 4px}
-label{display:block;margin:14px 0 4px;font-weight:600}
-input{width:100%;padding:12px;font:inherit;border:1px solid #bcc8c4;border-radius:10px;background:#fff}
-.nut{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:10px;background:#0f6b57;color:#fff;font:inherit;font-weight:600}
-.nut.phu{background:#fff;color:#0f6b57;border:1px solid #0f6b57}
+#cd{position:absolute;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 24px;background:#050b17}
+h2{margin:0 0 6px;color:#38bdf8}
+.nut{display:block;width:100%;margin-top:14px;padding:14px;border:1px solid #38bdf8;border-radius:12px;background:#0c4a6e;color:#7dd3fc;font:inherit;font-weight:700}
+.nut.phu{background:none}
+input{width:100%;padding:12px;font:inherit;border:1px solid #243052;border-radius:10px;background:#0f1a33;color:#fff}
 #tt{margin-top:12px;white-space:pre-line}
-a{color:#0f6b57}
-.nho{color:#566;font-size:14px}
+a{color:#7dd3fc}
+.nho{color:#93a3c4;font-size:14px}
 </style>
 </head>
 <body>
-<main>
-  <iframe id="khung" title="Tra tồn kho" allow="clipboard-write"></iframe>
-  <section id="caidat" hidden>
-    <h2>Cài đặt</h2>
-    <p class="nho">Chỉ cần làm một lần trên mỗi điện thoại.</p>
-    <details id="tay"><summary class="nho">Đổi link web tra tồn (không bắt buộc)</summary><input id="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></details>
-    <button class="nut" id="luu">Bật thông báo</button>
-    <button class="nut phu" id="cai" hidden>Cài app ra màn hình chính</button>
-    <p id="tt" role="status"></p>
-    <p class="nho" id="ios" hidden>iPhone: bấm nút Chia sẻ của Safari → “Thêm vào MH chính”, mở app từ icon rồi bấm lại “Bật thông báo”. Cần iOS 16.4 trở lên.</p>
-    <p class="nho"><a id="mo" href="#" target="_blank" rel="noopener">Mở web tra tồn không qua khung</a> (dùng khi khung bị trắng)</p>
-  </section>
-</main>
-<nav>
-  <button data-t="tra">🔍 Tra tồn</button>
-  <button data-t="cd">⚙️ Cài đặt</button>
-</nav>
+<iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
+<section id="cd" hidden>
+  <h2>Cài đặt thông báo</h2>
+  <p class="nho">Chỉ cần làm một lần trên mỗi điện thoại.</p>
+  <button class="nut" id="luu">Bật thông báo</button>
+  <button class="nut phu" id="cai" hidden>Cài app ra màn hình chính</button>
+  <p id="tt" role="status"></p>
+  <p class="nho" id="ios" hidden>iPhone: bấm nút Chia sẻ của Safari, chọn “Thêm vào MH chính”, mở app từ icon rồi bấm lại “Bật thông báo”. Cần iOS 16.4 trở lên.</p>
+  <details><summary class="nho">Đổi link web tra tồn (không bắt buộc)</summary><input id="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><button class="nut phu" id="luuurl">Lưu link</button></details>
+  <button class="nut phu" id="hop">Mở hộp thư thông báo</button>
+  <button class="nut phu" id="vao">Vào web tra tồn</button>
+</section>
 <script>
-var LINK = 'https://script.google.com/macros/s/AKfycby2rFzxcV4vgnkJyqIc4y9fN0bSWbHxP155wiWZ4u62UC5HZfm509kB-IVLVA8X33Y/exec';
-var APP_ID = 'b9b1678a-ea10-4ed4-89a8-f5c131704cd6', MA = 'tonc9a6ec08dca1';
+var LINK = 'https://script.google.com/macros/s/AKfycby2rFzxcV4vgnkJyqIc4y9fN0bSWbHxP155wiWZ4u62UC5HZfm509kB-IVLVA8X33Y/exec', APP_ID = 'b9b1678a-ea10-4ed4-89a8-f5c131704cd6', MA = 'tonc9a6ec08dca1';
 var $ = function (i) { return document.getElementById(i); };
 function doc(k) { var v = ''; try { v = localStorage.getItem('scfp_' + k) || ''; } catch (e) {} return v || (k === 'url' ? LINK : ''); }
 function ghi(k, v) { try { localStorage.setItem('scfp_' + k, v); } catch (e) {} }
 function bao(s) { $('tt').textContent = s; }
-var daMo = '', sdk = null, hoan = null;
 var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
 var daCai = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+var sdk = null, hoan = null;
+var okLink = function (u) { return /^https:\/\/script\.google\.com\/macros\/s\/[^?#]+\/exec(\?[^#]*)?$/.test(u); };
 
-function mo(t) {
-  if (!doc('url')) t = 'cd';
-  $('caidat').hidden = t !== 'cd';
-  $('khung').hidden = t !== 'tra';
-  [].forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.dataset.t === t); });
-  $('mo').href = doc('url') || '#';
-  if (t === 'tra' && daMo !== doc('url')) $('khung').src = daMo = doc('url');   // giữ nguyên bảng đang xem khi đổi tab
-}
-[].forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { mo(b.dataset.t); }; });
+// 1. Link mở sẵn từ thông báo (?f=...) hoặc link cũ đã lưu (#u=...)
+var qs = new URLSearchParams(location.search), f = qs.get('f'), m = /[#&]u=([^&]+)/.exec(location.hash);
+if (m) { try { var u0 = atob(decodeURIComponent(m[1])); if (okLink(u0)) ghi('url', u0); } catch (e) {} }
+var mo = (f && okLink(f)) ? f : doc('url');
+if (qs.has('cd')) { $('cd').hidden = false; $('khung').hidden = true; } else { $('khung').src = mo; }
+if (m || f) history.replaceState(null, '', location.pathname + (qs.has('cd') ? '?cd' : ''));
 
+// 2. Giao diện cài đặt
 $('url').value = '';
-(function () { var m = /[#&]u=([^&]+)/.exec(location.hash);
-  if (m) { try { var u = atob(decodeURIComponent(m[1])); if (/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) ghi('url', u); } catch (e) {}
-    history.replaceState(null, '', location.pathname + location.search); } })();
+$('hop').onclick = function () { location.href = location.pathname + '?f=' + encodeURIComponent(doc('url') + '?tb=ds'); };
+$('vao').onclick = function () { location.href = location.pathname; };
+$('luuurl').onclick = function () { var u = $('url').value.trim(); if (!okLink(u)) return bao('Link phải bắt đầu bằng https://script.google.com/macros/s/ và kết thúc bằng /exec'); ghi('url', u); bao('Đã lưu link.'); };
 if (ios && !daCai) $('ios').hidden = false;
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); hoan = e; $('cai').hidden = false; });
 $('cai').onclick = function () { if (hoan) { hoan.prompt(); hoan = null; $('cai').hidden = true; } };
 
-// OneSignal: chỉ tải khi đã có App ID
-{
-  var s = document.createElement('script');
-  s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true;
-  document.head.appendChild(s);
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function (OneSignal) {
-    var goc = location.pathname.replace(/[^\/]*$/, '');
-    try {
-      await OneSignal.init({
-        appId: APP_ID,
-        serviceWorkerPath: goc.slice(1) + 'push/onesignal/OneSignalSDKWorker.js',
-        serviceWorkerParam: { scope: goc + 'push/onesignal/' }
-      });
-      sdk = OneSignal;
-      if (OneSignal.User.PushSubscription.optedIn) { OneSignal.User.addTag('ma', MA); bao('✅ Thông báo đang bật trên máy này.'); }
-    } catch (e) { bao('Không khởi động được thông báo: ' + e.message); }
-  });
-}
-
+// 3. Thông báo đẩy (OneSignal)
+var s = document.createElement('script');
+s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true;
+document.head.appendChild(s);
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function (OneSignal) {
+  var goc = location.pathname.replace(/[^\/]*$/, '');
+  try {
+    await OneSignal.init({
+      appId: APP_ID,
+      serviceWorkerPath: goc.slice(1) + 'push/onesignal/OneSignalSDKWorker.js',
+      serviceWorkerParam: { scope: goc + 'push/onesignal/' }
+    });
+    sdk = OneSignal;
+    if (OneSignal.User.PushSubscription.optedIn) { OneSignal.User.addTag('ma', MA); bao('✅ Thông báo đang bật trên máy này.'); }
+  } catch (e) { bao('Không khởi động được thông báo: ' + e.message); }
+});
 $('luu').onclick = async function () {
-  var u = $('url').value.trim();
-  if (u) {
-    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return bao('Link phải bắt đầu bằng https://script.google.com/ và kết thúc bằng /exec');
-    ghi('url', u);
-  }
   if (ios && !daCai) return bao('iPhone: hãy thêm app ra màn hình chính, mở từ icon rồi bấm lại.');
   if (!sdk) return bao('Dịch vụ thông báo chưa sẵn sàng. Kiểm tra mạng rồi thử lại.');
   try {
@@ -115,9 +95,6 @@ $('luu').onclick = async function () {
     bao('✅ Đã bật thông báo trên máy này.');
   } catch (e) { bao('Lỗi bật thông báo: ' + e.message); }
 };
-
-if (!/[?&]cd(&|=|$)/.test(location.search)) { location.replace(doc('url')); }   // mở app là vào thẳng web tra tồn; thêm ?cd sau địa chỉ để vào Cài đặt
-mo('tra');
 </script>
 </body>
 </html>
