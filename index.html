@@ -2,7 +2,16 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// Web tra tồn của bạn được dựng cho màn hình rộng ~980px (giống khi mở trực tiếp trong Chrome nơi trang không khai báo viewport).
+// Trang chi tiết thông báo và trang Cài đặt thì dùng cỡ chuẩn của điện thoại.
+(function () {
+  var q = location.search, f = /[?&]f=/.test(q) && /tb%3D/.test(q), cd = /[?&]cd(&|=|$)/.test(q);
+  var m = document.createElement('meta'); m.name = 'viewport';
+  m.content = (f || cd) ? 'width=device-width,initial-scale=1,viewport-fit=cover' : 'width=980,viewport-fit=cover';
+  document.head.appendChild(m);
+})();
+</script>
 <title>Tồn SCFP</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
