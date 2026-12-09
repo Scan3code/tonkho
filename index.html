@@ -116,6 +116,7 @@ $('luu').onclick = async function () {
   } catch (e) { bao('Lỗi bật thông báo: ' + e.message); }
 };
 
+if (!/[?&]cd(&|=|$)/.test(location.search)) { location.replace(doc('url')); }   // mở app là vào thẳng web tra tồn; thêm ?cd sau địa chỉ để vào Cài đặt
 mo('tra');
 </script>
 </body>
