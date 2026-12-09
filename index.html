@@ -38,7 +38,7 @@ a{color:#0f6b57}
   <section id="caidat" hidden>
     <h2>Cài đặt</h2>
     <p class="nho">Chỉ cần làm một lần trên mỗi điện thoại.</p>
-    <details id="tay"><summary class="nho">Khung trắng / chưa có link? Dán link web tra tồn</summary><input id="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></details>
+    <details id="tay"><summary class="nho">Đổi link web tra tồn (không bắt buộc)</summary><input id="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></details>
     <button class="nut" id="luu">Bật thông báo</button>
     <button class="nut phu" id="cai" hidden>Cài app ra màn hình chính</button>
     <p id="tt" role="status"></p>
@@ -51,9 +51,10 @@ a{color:#0f6b57}
   <button data-t="cd">⚙️ Cài đặt</button>
 </nav>
 <script>
+var LINK = 'https://script.google.com/macros/s/AKfycby2rFzxcV4vgnkJyqIc4y9fN0bSWbHxP155wiWZ4u62UC5HZfm509kB-IVLVA8X33Y/exec';
 var APP_ID = 'b9b1678a-ea10-4ed4-89a8-f5c131704cd6', MA = 'tonc9a6ec08dca1';
 var $ = function (i) { return document.getElementById(i); };
-function doc(k) { try { return localStorage.getItem('scfp_' + k) || ''; } catch (e) { return ''; } }
+function doc(k) { var v = ''; try { v = localStorage.getItem('scfp_' + k) || ''; } catch (e) {} return v || (k === 'url' ? LINK : ''); }
 function ghi(k, v) { try { localStorage.setItem('scfp_' + k, v); } catch (e) {} }
 function bao(s) { $('tt').textContent = s; }
 var daMo = '', sdk = null, hoan = null;
@@ -70,10 +71,10 @@ function mo(t) {
 }
 [].forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { mo(b.dataset.t); }; });
 
-$('url').value = doc('url');
+$('url').value = '';
 (function () { var m = /[#&]u=([^&]+)/.exec(location.hash);
   if (m) { try { var u = atob(decodeURIComponent(m[1])); if (/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) ghi('url', u); } catch (e) {}
-    history.replaceState(null, '', location.pathname + location.search); $('url').value = doc('url'); } })();
+    history.replaceState(null, '', location.pathname + location.search); } })();
 if (ios && !daCai) $('ios').hidden = false;
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); hoan = e; $('cai').hidden = false; });
 $('cai').onclick = function () { if (hoan) { hoan.prompt(); hoan = null; $('cai').hidden = true; } };
