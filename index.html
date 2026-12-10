@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="Tồn SCFP">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#000;color:#e7ecf8;font:16px/1.45 -apple-system,Roboto,sans-serif}
+html,body{overscroll-behavior:none;margin:0;height:100%;background:#000;color:#e7ecf8;font:16px/1.45 -apple-system,Roboto,sans-serif}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
 [hidden]{display:none!important}
 #cd{position:absolute;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 24px;background:#050b17}
@@ -36,13 +36,21 @@ a{color:#7dd3fc}
 #lan{position:fixed;top:calc(env(safe-area-inset-top) + calc(var(--z,1)*6px));right:calc(var(--z,1)*6px);z-index:5;display:flex;gap:calc(var(--z,1)*5px);opacity:.78}
 #lan button{display:flex;align-items:center;gap:calc(var(--z,1)*4px);height:calc(var(--z,1)*30px);padding:0 calc(var(--z,1)*10px);border:1px solid rgba(56,189,248,.5);border-radius:calc(var(--z,1)*15px);background:rgba(5,11,23,.72);color:#e0f2fe;font:600 calc(var(--z,1)*12.5px)/1 -apple-system,Roboto,sans-serif;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #lan button.tron{width:calc(var(--z,1)*30px);padding:0;justify-content:center;font-size:calc(var(--z,1)*14px)}
+#bang{position:fixed;top:calc(env(safe-area-inset-top) + calc(var(--z,1)*42px));right:calc(var(--z,1)*6px);z-index:5;width:calc(var(--z,1)*236px);padding:calc(var(--z,1)*8px);border-radius:calc(var(--z,1)*16px);background:rgba(10,18,36,.46);border:1px solid rgba(148,180,255,.22);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#bang .tit{margin:calc(var(--z,1)*2px) calc(var(--z,1)*6px) calc(var(--z,1)*6px);color:rgba(200,215,245,.7);font:600 calc(var(--z,1)*11px)/1 -apple-system,Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#bang a{display:flex;align-items:center;gap:calc(var(--z,1)*10px);padding:calc(var(--z,1)*9px) calc(var(--z,1)*10px);margin-top:calc(var(--z,1)*4px);border-radius:calc(var(--z,1)*11px);background:rgba(255,255,255,.06);border:1px solid transparent;color:#eaf2ff;text-decoration:none;font:600 calc(var(--z,1)*14px)/1.2 -apple-system,Roboto,sans-serif}
+#bang a i{font-style:normal;font-size:calc(var(--z,1)*19px);width:calc(var(--z,1)*24px);text-align:center}
+#bang a small{display:block;margin-top:2px;color:rgba(190,205,235,.65);font-weight:500;font-size:calc(var(--z,1)*11px)}
+#bang a.on{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.55)}
+#bang a:active{background:rgba(255,255,255,.16)}
 #bao{position:fixed;left:8%;right:8%;bottom:12%;z-index:6;padding:12px 14px;border-radius:12px;background:#12385c;border:1px solid #38bdf8;color:#e0f2fe;font-size:calc(var(--z,1)*14px);text-align:center}
 .nho{color:#93a3c4;font-size:14px}
 </style>
 </head>
 <body>
 <iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
-<div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button></div>
+<div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button><button class="tron" id="luoi" aria-label="Các web">⠿</button></div>
+<div id="bang" hidden><div class="tit">Chuyển nhanh</div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a></div>
 <div id="bao" hidden></div>
 <section id="cd" hidden>
   <h2>Cài đặt thông báo</h2>
@@ -55,6 +63,7 @@ a{color:#7dd3fc}
   <details><summary class="nho">Link web lọc KM (cho đường tắt)</summary><input id="kmurl" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><button class="nut phu" id="luukm">Lưu link web lọc KM</button></details>
   <button class="nut phu" id="hop">Mở hộp thư thông báo</button>
   <button class="nut phu" id="vao">Vào web tra tồn</button>
+  <button class="nut phu" id="truc">Thử mở web tra tồn trực tiếp (không qua khung app)</button>
 </section>
 <script>
 var LINK = 'https://script.google.com/macros/s/AKfycby2rFzxcV4vgnkJyqIc4y9fN0bSWbHxP155wiWZ4u62UC5HZfm509kB-IVLVA8X33Y/exec', APP_ID = 'b9b1678a-ea10-4ed4-89a8-f5c131704cd6', MA = 'tonc9a6ec08dca1';
@@ -85,19 +94,38 @@ $('lan').hidden = laTb || qs.has('cd');
 var tbao = function (s) { var b = $('bao'); b.textContent = s; b.hidden = false; setTimeout(function () { b.hidden = true; }, 4000); };
 // Trang thông báo cần khung hình điện thoại bình thường (viewport khác trang tra cứu), nên mở lại app với link thông báo
 var moLai = function (u) { location.href = location.pathname + '?f=' + encodeURIComponent(u); };
-var sang = function (to) {   // to: 'tra' hoặc 'loc'
+var SCAN = 'https://scan3code.github.io/SCANBARCODE/';
+// Mở app Bảng giá đã cài sẵn trên máy (Android: thử mở thẳng app, không được thì mở như web thường)
+var moScan = function () {
+  var xong = false, t = setTimeout(function () { if (!xong) location.href = SCAN; }, 1400);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { xong = true; clearTimeout(t); } });
+  if (/Android/i.test(navigator.userAgent)) location.href = 'intent://' + SCAN.replace(/^https:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;end';
+  else location.href = SCAN;
+};
+var sang = function (to) {   // to: 'tra' | 'loc' | 'scan'
+  if (to === 'scan') return moScan();
   var dich = to === 'loc' ? kmLink : traLink;
   if (!dich) return tbao('Chưa có link web lọc KM. Vào Cài đặt (thêm ?cd sau địa chỉ app) để dán link, hoặc bấm vào một thông báo KM một lần là app tự nhớ.');
   moLai(dich + '?app=1');
 };
+var bang = $('bang');
+$('luoi').onclick = function (e) { e.stopPropagation(); bang.hidden = !bang.hidden; };
+document.addEventListener('click', function (e) { if (!bang.hidden && !bang.contains(e.target)) bang.hidden = true; });
+bang.onclick = function (e) {
+  var a = e.target; while (a && a !== bang && !(a.getAttribute && a.getAttribute('data-d'))) a = a.parentNode;
+  if (!a || a === bang) return; e.preventDefault();
+  var d = a.getAttribute('data-d'); bang.hidden = true;
+  if (d === 'ds') moLai(duongVao('tb=ds')); else if ((d === 'loc' && dangLoc) || (d === 'tra' && !dangLoc)) return; else sang(d);
+};
+[].forEach.call(bang.querySelectorAll('a'), function (a) { var d = a.getAttribute('data-d'); if ((d === 'loc' && dangLoc) || (d === 'tra' && !dangLoc)) a.className = 'on'; });
 ch.onclick = function () { moLai(duongVao('tb=ds')); };
 tat.onclick = function () { sang(dangLoc ? 'tra' : 'loc'); };
 // Trang thông báo nhờ app mở đường tắt (chỉ nhận từ Google, chỉ mở link của bạn)
 window.addEventListener('message', function (e) {
   if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)) return;
   var to = e.data && (e.data.tbGo || (e.data.tbHome === 1 ? 'tra' : ''));
-  if (to !== 'tra' && to !== 'loc') return;
-  if ((to === 'loc' ? kmLink : traLink)) sang(to); else { try { e.source.postMessage({ tbMsg: 'Chưa có link web lọc KM. Vào Cài đặt của app (thêm ?cd sau địa chỉ) để dán link.' }, '*'); } catch (x) {} }
+  if (to !== 'tra' && to !== 'loc' && to !== 'scan') return;
+  if (to === 'scan' || (to === 'loc' ? kmLink : traLink)) sang(to); else { try { e.source.postMessage({ tbMsg: 'Chưa có link web lọc KM. Vào Cài đặt của app (thêm ?cd sau địa chỉ) để dán link.' }, '*'); } catch (x) {} }
 });
 if (m || f) history.replaceState(null, '', location.pathname + (qs.has('cd') ? '?cd' : ''));
 
@@ -105,6 +133,7 @@ if (m || f) history.replaceState(null, '', location.pathname + (qs.has('cd') ? '
 $('url').value = ''; $('kmurl').value = doc('km');
 $('luukm').onclick = function () { var u = $('kmurl').value.trim(); if (!okLink(u)) return bao('Link phải bắt đầu bằng https://script.google.com/macros/s/ và kết thúc bằng /exec'); ghi('km', u.split('?')[0]); bao('Đã lưu link web lọc KM.'); };
 $('hop').onclick = function () { location.href = location.pathname + '?f=' + encodeURIComponent(doc('url') + '?tb=ds'); };
+$('truc').onclick = function () { location.href = doc('url') + '?app=1'; };
 $('vao').onclick = function () { location.href = location.pathname; };
 $('luuurl').onclick = function () { var u = $('url').value.trim(); if (!okLink(u)) return bao('Link phải bắt đầu bằng https://script.google.com/macros/s/ và kết thúc bằng /exec'); ghi('url', u); bao('Đã lưu link.'); };
 if (ios && !daCai) $('ios').hidden = false;
@@ -121,6 +150,7 @@ OneSignalDeferred.push(async function (OneSignal) {
   try {
     await OneSignal.init({
       appId: APP_ID,
+      welcomeNotification: { disable: true },   // không hiện tin "Thanks for subscribing"
       serviceWorkerPath: goc.slice(1) + 'push/onesignal/OneSignalSDKWorker.js',
       serviceWorkerParam: { scope: goc + 'push/onesignal/' }
     });
