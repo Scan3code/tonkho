@@ -33,11 +33,13 @@ h2{margin:0 0 6px;color:#38bdf8}
 input{width:100%;padding:12px;font:inherit;border:1px solid #243052;border-radius:10px;background:#0f1a33;color:#fff}
 #tt{margin-top:12px;white-space:pre-line}
 a{color:#7dd3fc}
+#chuong{position:fixed;right:0;top:62%;z-index:5;border:1px solid rgba(56,189,248,.45);border-right:0;background:rgba(5,11,23,.55);color:#e0f2fe;opacity:.65;padding:0;line-height:1}
 .nho{color:#93a3c4;font-size:14px}
 </style>
 </head>
 <body>
 <iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
+<button id="chuong" aria-label="Thông báo" hidden>🔔</button>
 <section id="cd" hidden>
   <h2>Cài đặt thông báo</h2>
   <p class="nho">Chỉ cần làm một lần trên mỗi điện thoại.</p>
@@ -64,11 +66,18 @@ var okLink = function (u) { return /^https:\/\/script\.google\.com\/macros\/s\/[
 var qs = new URLSearchParams(location.search), f = qs.get('f'), m = /[#&]u=([^&]+)/.exec(location.hash);
 if (m) { try { var u0 = atob(decodeURIComponent(m[1])); if (okLink(u0)) ghi('url', u0); } catch (e) {} }
 var mo = (f && okLink(f)) ? f : doc('url');
-if (qs.has('cd')) { $('cd').hidden = false; $('khung').hidden = true; } else { $('khung').src = mo; }
+var goc = mo.split('?')[0], laTb = /[?&]tb=/.test(mo);
+var duongVao = function (them) { return goc + '?app=1' + (them ? '&' + them : ''); };   // app=1: trang tra cứu không tự vẽ chuông riêng, chuông nằm ở app
+if (qs.has('cd')) { $('cd').hidden = false; $('khung').hidden = true; } else { $('khung').src = laTb ? mo : duongVao(); }
+// Nút chuông nhỏ ở mép phải (xem lại thông báo)
+var zz = Math.max(1, innerWidth / (screen.width || innerWidth)), ch = $('chuong');
+ch.style.width = Math.round(26 * zz) + 'px'; ch.style.height = Math.round(54 * zz) + 'px'; ch.style.fontSize = Math.round(15 * zz) + 'px'; ch.style.borderRadius = Math.round(14 * zz) + 'px 0 0 ' + Math.round(14 * zz) + 'px';
+ch.hidden = laTb || qs.has('cd');
+ch.onclick = function () { ch.hidden = true; $('khung').src = duongVao('tb=ds'); };
 // Trang thông báo nhẹ nhờ app quay về trang tra cứu (chỉ nhận từ Google, chỉ về đúng link của bạn)
 window.addEventListener('message', function (e) {
   if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)) return;
-  if (e.data && e.data.tbHome === 1) { try { history.replaceState(null, '', location.pathname); } catch (x) {} $('khung').src = mo.split('?')[0]; }
+  if (e.data && e.data.tbHome === 1) { try { history.replaceState(null, '', location.pathname); } catch (x) {} $('khung').src = duongVao(); ch.hidden = false; }
 });
 if (m || f) history.replaceState(null, '', location.pathname + (qs.has('cd') ? '?cd' : ''));
 
