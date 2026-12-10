@@ -8,7 +8,7 @@
 (function () {
   var q = location.search, f = /[?&]f=/.test(q) && /tb%3D/.test(q), cd = /[?&]cd(&|=|$)/.test(q);
   var m = document.createElement('meta'); m.name = 'viewport';
-  m.content = cd ? 'width=device-width,initial-scale=1,viewport-fit=cover' : 'width=980,viewport-fit=cover';
+  m.content = (f || cd) ? 'width=device-width,initial-scale=1,viewport-fit=cover' : 'width=980,viewport-fit=cover';
   document.head.appendChild(m);
 })();
 </script>
@@ -73,11 +73,13 @@ if (qs.has('cd')) { $('cd').hidden = false; $('khung').hidden = true; } else { $
 var zz = Math.max(1, innerWidth / (screen.width || innerWidth)), ch = $('chuong');
 ch.style.width = Math.round(26 * zz) + 'px'; ch.style.height = Math.round(54 * zz) + 'px'; ch.style.fontSize = Math.round(15 * zz) + 'px'; ch.style.borderRadius = Math.round(14 * zz) + 'px 0 0 ' + Math.round(14 * zz) + 'px';
 ch.hidden = laTb || qs.has('cd');
-ch.onclick = function () { ch.hidden = true; $('khung').src = duongVao('tb=ds'); };
+// Trang thông báo cần khung hình điện thoại bình thường (viewport khác trang tra cứu), nên mở lại app với link thông báo
+var moLai = function (u) { location.href = location.pathname + '?f=' + encodeURIComponent(u); };
+ch.onclick = function () { moLai(duongVao('tb=ds')); };
 // Trang thông báo nhẹ nhờ app quay về trang tra cứu (chỉ nhận từ Google, chỉ về đúng link của bạn)
 window.addEventListener('message', function (e) {
   if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)) return;
-  if (e.data && e.data.tbHome === 1) { try { history.replaceState(null, '', location.pathname); } catch (x) {} $('khung').src = duongVao(); ch.hidden = false; }
+  if (e.data && e.data.tbHome === 1) { moLai(duongVao()); }
 });
 if (m || f) history.replaceState(null, '', location.pathname + (qs.has('cd') ? '?cd' : ''));
 
