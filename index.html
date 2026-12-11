@@ -92,21 +92,25 @@ var okLink = function (u) { return /^https:\/\/script\.google\.com\/macros\/s\/[
 
 // 1. Link mở sẵn từ thông báo (?f=...) hoặc link cũ đã lưu (#u=...)
 var qs = new URLSearchParams(location.search), f = qs.get('f'), m = /[#&]u=([^&]+)/.exec(location.hash);
+if (qs.has('khung')) ghi('che', 'khung'); if (qs.has('goc')) ghi('che', 'goc');   // ?khung=1 : kiểu web nằm trong app (nhớ lại); ?goc=1 : về kiểu mở web gốc
 if (m) { try { var u0 = atob(decodeURIComponent(m[1])); if (okLink(u0)) ghi('url', u0); } catch (e) {} }
 var mo = (f && okLink(f)) ? f : doc('url');
 if (f && okLink(f) && f.split('?')[0] !== doc('url').split('?')[0]) ghi('km', f.split('?')[0]);   // app tự nhớ link web lọc KM từ thông báo KM
 var goc = mo.split('?')[0], laTb = /[?&]tb=/.test(mo);
 var duongVao = function (them) { return goc + '?app=1' + (them ? '&' + them : ''); };   // app=1: trang tra cứu không tự vẽ chuông riêng, chuông nằm ở app
-if (qs.has('cd')) { $('cd').hidden = false; $('khung').hidden = true; } else { $('khung').src = laTb ? mo : duongVao(); }
+if (qs.has('cd')) { $('cd').hidden = false; $('khung').hidden = true; } else if (laTb) { $('khung').src = mo; }
+else if (qs.has('khung') || doc('che') === 'khung') { $('khung').src = duongVao(); }   // hộp thư (bấm từ thông báo) mở ngay trong app; web tra tồn / lọc KM mở thẳng web gốc (xem vaoGoc)
 // Thanh nhỏ ở góc trên bên phải: chuông (xem lại thông báo) + đường tắt sang web còn lại
 var zz = Math.max(1, innerWidth / (screen.width || innerWidth)), ch = $('chuong'), tat = $('tat');
 document.documentElement.style.setProperty('--z', zz);
 // Các web tra tồn / lọc KM dựng cho màn rộng: vẽ khung rộng W rồi thu nhỏ vừa màn hình (bấm cảm ứng vẫn trúng đúng nút)
+var zLive = null;
 var vuaKhung = function () {
   var W = Math.min(1800, Math.max(400, parseInt(doc('w'), 10) || 1120)), s = innerWidth / W;   // 1120 ≈ độ rộng Chrome tự mở ra khi mở thẳng web tra tồn
   [].forEach.call(document.querySelectorAll('iframe.web'), function (k) {
     var Wk = W, sk = s;
     if (k.title === 'loc') { Wk = Math.min(1800, Math.max(400, parseInt(doc('wk'), 10) || W)); sk = innerWidth / Wk; }   // web lọc KM cũng bố cục rộng như khi mở trong Chrome
+    if (zLive && web[zLive.to] === k) { Wk = zLive.W; sk = innerWidth / Wk; }
     if (laTb || qs.has('cd') || sk >= 1) { k.style.cssText = ''; return; }
     k.style.cssText = 'right:auto;bottom:auto;top:0;left:0;width:' + Wk + 'px;height:' + Math.ceil(innerHeight / sk) + 'px;transform:scale(' + sk + ');transform-origin:0 0';
   });
@@ -119,6 +123,16 @@ var kmLink = (doc('km') || '').split('?')[0], traLink = doc('url').split('?')[0]
 var cur = (!!kmLink && goc === kmLink) ? 'loc' : 'tra';       // web đang hiện
 var dangLoc = cur === 'loc', web = {}; web[cur] = $('khung');  // mỗi web 1 khung riêng, giữ nguyên trạng thái khi chuyển qua lại (không tải lại)
 var linkCua = function (w) { return w === 'loc' ? kmLink : traLink; };
+// Mở THẲNG web gốc (không nhúng trong khung): zoom, chạm, cuộn y hệt khi mở web bằng Chrome. Nút 🔔 ⠿ Web nằm sẵn trong web.
+var gocMode = doc('che') !== 'khung' && !qs.has('khung') && !qs.has('cd');
+var vaoGoc = function (to, giu) {
+  var dich = linkCua(to); if (!dich) return false;
+  var o = linkCua(to === 'tra' ? 'loc' : 'tra');
+  var u = dich + '?pill=1' + (o ? '&' + (to === 'tra' ? 'k' : 't') + '=' + encodeURIComponent(o) : '');
+  if (giu) location.href = u; else location.replace(u);
+  return true;
+};
+var khungCu = function () { $('khung').src = duongVao(); };   // kiểu cũ (nhúng trong khung) khi không có link hoặc mở bằng ?khung=1
 tat.textContent = '⠿ Web';
 $('lan').hidden = laTb || qs.has('cd');
 var tbao = function (s) { var b = $('bao'); b.textContent = s; b.hidden = false; setTimeout(function () { b.hidden = true; }, 4000); };
@@ -152,6 +166,7 @@ var doi = function (to) {   // to: 'tra' | 'loc' | 'scan' | 'scan2'
   if (to !== 'tra' && to !== 'loc') return;
   var dich = linkCua(to);
   if (!dich) return tbao('Chưa có link web lọc KM. Vào Cài đặt (thêm ?cd sau địa chỉ app) để dán link, hoặc bấm vào một thông báo KM một lần là app tự nhớ.');
+  if (gocMode) return vaoGoc(to, true);
   if (laTb || qs.has('cd')) return moLai(dich + '?app=1');
   dongHop();
   taoKhung(to);
@@ -210,6 +225,13 @@ ch.onclick = moHop;
 // Trang thông báo nhờ app mở đường tắt (chỉ nhận từ Google, chỉ mở link của bạn)
 window.addEventListener('message', function (e) {
   if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)) return;
+  if (e.data && e.data.tbZoom) {   // chụm 2 ngón trong web: đổi độ rộng bố cục theo tay, thả tay thì nhớ lại
+    var key = cur === 'loc' ? 'wk' : 'w', k = e.data.tbZoom;
+    if (k === 'start') zLive = { to: cur, W0: parseInt(doc(key), 10) || parseInt(doc('w'), 10) || 1120, W: 0 }, zLive.W = zLive.W0;
+    else if (zLive && k === 'move') { zLive.W = Math.round(Math.min(1800, Math.max(400, zLive.W0 / Math.max(0.2, Math.min(5, e.data.r || 1))))); if (!zLive.r) zLive.r = requestAnimationFrame(function () { if (zLive) { zLive.r = 0; vuaKhung(); } }); }
+    else if (zLive && k === 'end') { ghi(key, String(zLive.W)); zLive = null; vuaKhung(); }
+    return;
+  }
   var to = e.data && (e.data.tbGo || (e.data.tbHome === 1 ? 'tra' : ''));
   if (to !== 'tra' && to !== 'loc' && !APPS[to]) return;
   if (APPS[to] || linkCua(to)) doi(to); else { try { e.source.postMessage({ tbMsg: 'Chưa có link web lọc KM. Vào Cài đặt của app (thêm ?cd sau địa chỉ) để dán link.' }, '*'); } catch (x) {} }
@@ -231,9 +253,20 @@ $('cai').onclick = function () { if (hoan) { hoan.prompt(); hoan = null; $('cai'
 // 3. Thông báo đẩy (OneSignal)
 // Tải SDK thông báo SAU khi web đã hiện (không tranh băng thông với web tra tồn)
 var nap = function () { if (nap.da) return; nap.da = 1; var s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s); };
-if (qs.has('cd')) nap(); else { $('khung').addEventListener('load', function () { setTimeout(nap, 600); }); setTimeout(nap, 7000); }
+if (qs.has('cd')) nap();
+else if (gocMode && !laTb) {   // khởi động: vào thẳng web gốc; mỗi ~6 giờ ghé nạp thông báo 1 lần để giữ đăng ký nhận tin
+  var den = Date.now() - (parseInt(doc('sync'), 10) || 0) > 6 * 3600 * 1000;
+  var vao = function (ok) {
+    if (vao.d) return; vao.d = 1;
+    if (ok === false) return khungCu();                      // máy chưa nhận được thông báo: ở lại app để bấm 🔔 bật lại
+    ghi('sync', String(Date.now())); if (!vaoGoc(cur)) khungCu();
+  };
+  window.tbPronto = function (ok) { vao(ok); };
+  if (!den) vao(true); else { nap(); setTimeout(function () { vao(true); }, 5000); }
+}
+else { $('khung').addEventListener('load', function () { setTimeout(nap, 600); }); setTimeout(nap, 7000); }
 // Nạp sẵn web còn lại ở chế độ nền để chuyển qua lại là có ngay
-if (!laTb && !qs.has('cd')) $('khung').addEventListener('load', function () { setTimeout(function () { var o = cur === 'loc' ? 'tra' : 'loc'; taoKhung(o); }, 2500); }, { once: true });
+if (!laTb && !qs.has('cd') && !gocMode) $('khung').addEventListener('load', function () { setTimeout(function () { var o = cur === 'loc' ? 'tra' : 'loc'; taoKhung(o); }, 2500); }, { once: true });
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function (OneSignal) {
   var goc = location.pathname.replace(/[^\/]*$/, '');
@@ -254,6 +287,7 @@ OneSignalDeferred.push(async function (OneSignal) {
         else $('chuong').className = 'tatTb';
       } catch (x) { $('chuong').className = 'tatTb'; }
       lanDau = false;
+      if (window.tbPronto) { var ok = PS.optedIn; window.tbPronto(ok); }
     };
     await dongBo();
     try { PS.addEventListener('change', dongBo); } catch (x) {}
