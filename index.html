@@ -13,7 +13,10 @@
 </script>
 <title>Tồn SCFP</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.onesignal.com">
 <link rel="icon" href="icon.png">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,6 +27,13 @@
 *{box-sizing:border-box}
 html,body{overscroll-behavior:none;margin:0;height:100%;background:#000;color:#e7ecf8;font:16px/1.45 -apple-system,Roboto,sans-serif}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
+#kd{position:fixed;inset:0;z-index:3;background:#02081c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .25s}
+#kd img{width:96px;height:96px;border-radius:22px;box-shadow:0 0 40px rgba(34,211,238,.35)}
+#kd p{margin:0;color:rgba(190,215,255,.7);font:500 14px/1 -apple-system,Roboto,sans-serif}
+#kd .vong{width:26px;height:26px;border:3px solid rgba(56,189,248,.25);border-top-color:#38bdf8;border-radius:50%;animation:qq .8s linear infinite}
+@keyframes qq{to{transform:rotate(360deg)}}
+#kd.xong{opacity:0;pointer-events:none}
+iframe.lop{z-index:20;background:#0a1020}
 [hidden]{display:none!important}
 #cd{position:absolute;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 24px;background:#050b17}
 h2{margin:0 0 6px;color:#38bdf8}
@@ -47,9 +57,10 @@ a{color:#7dd3fc}
 </style>
 </head>
 <body>
+<div id="kd"><img src="icon-192.png" alt=""><div class="vong"></div><p>Đang mở…</p></div>
 <iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
-<div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button><button class="tron" id="luoi" aria-label="Các web">⠿</button></div>
-<div id="bang" hidden><div class="tit">Chuyển nhanh</div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a></div>
+<div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button></div>
+<div id="bang" hidden><div class="tit">Chuyển nhanh</div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a></div>
 <div id="bao" hidden></div>
 <section id="cd" hidden>
   <h2>Cài đặt thông báo</h2>
@@ -87,52 +98,77 @@ if (qs.has('cd')) { $('cd').hidden = false; $('khung').hidden = true; } else { $
 // Thanh nhỏ ở góc trên bên phải: chuông (xem lại thông báo) + đường tắt sang web còn lại
 var zz = Math.max(1, innerWidth / (screen.width || innerWidth)), ch = $('chuong'), tat = $('tat');
 document.documentElement.style.setProperty('--z', zz);
-// Web tra tồn/web lọc dựng cho ~980px: vẽ khung rộng 980px rồi thu nhỏ vừa màn hình (bấm cảm ứng vẫn trúng đúng nút)
+// Các web tra tồn / lọc KM dựng cho màn rộng: vẽ khung rộng W rồi thu nhỏ vừa màn hình (bấm cảm ứng vẫn trúng đúng nút)
 var vuaKhung = function () {
-  var k = $('khung'), W = Math.min(1800, Math.max(700, parseInt(doc('w'), 10) || 1120)), s = innerWidth / W;   // 1120 ≈ độ rộng Chrome tự mở ra khi mở thẳng web tra tồn (đủ chỗ cho cột SL Đặt)
-  if (laTb || qs.has('cd') || s >= 1) { k.style.cssText = ''; return; }
-  k.style.cssText = 'right:auto;bottom:auto;top:0;left:0;width:' + W + 'px;height:' + Math.ceil(innerHeight / s) + 'px;transform:scale(' + s + ');transform-origin:0 0';
+  var W = Math.min(1800, Math.max(700, parseInt(doc('w'), 10) || 1120)), s = innerWidth / W;   // 1120 ≈ độ rộng Chrome tự mở ra khi mở thẳng web tra tồn
+  [].forEach.call(document.querySelectorAll('iframe.web'), function (k) {
+    if (laTb || qs.has('cd') || s >= 1) { k.style.cssText = ''; return; }
+    k.style.cssText = 'right:auto;bottom:auto;top:0;left:0;width:' + W + 'px;height:' + Math.ceil(innerHeight / s) + 'px;transform:scale(' + s + ');transform-origin:0 0';
+  });
 };
+$('khung').className = 'web';
+var kd = $('kd'), anKd = function () { kd.className = 'xong'; setTimeout(function () { kd.hidden = true; }, 400); };
+if (qs.has('cd')) kd.hidden = true; else { $('khung').addEventListener('load', anKd); setTimeout(anKd, 9000); }
 vuaKhung(); addEventListener('resize', vuaKhung); addEventListener('orientationchange', function () { setTimeout(vuaKhung, 250); });
 var kmLink = (doc('km') || '').split('?')[0], traLink = doc('url').split('?')[0];
-var dangLoc = !!kmLink && goc === kmLink;                      // đang ở web lọc KM hay web tra tồn
-tat.textContent = dangLoc ? '🏠 Tra tồn' : '🧾 Lọc KM';
+var cur = (!!kmLink && goc === kmLink) ? 'loc' : 'tra';       // web đang hiện
+var dangLoc = cur === 'loc', web = {}; web[cur] = $('khung');  // mỗi web 1 khung riêng, giữ nguyên trạng thái khi chuyển qua lại (không tải lại)
+var linkCua = function (w) { return w === 'loc' ? kmLink : traLink; };
+tat.textContent = '⠿ Web';
 $('lan').hidden = laTb || qs.has('cd');
 var tbao = function (s) { var b = $('bao'); b.textContent = s; b.hidden = false; setTimeout(function () { b.hidden = true; }, 4000); };
-// Trang thông báo cần khung hình điện thoại bình thường (viewport khác trang tra cứu), nên mở lại app với link thông báo
 var moLai = function (u) { location.href = location.pathname + '?f=' + encodeURIComponent(u); };
-var SCAN = 'https://scan3code.github.io/SCANBARCODE/';
-// Mở app Bảng giá đã cài sẵn trên máy (Android: thử mở thẳng app, không được thì mở như web thường)
-var moScan = function () {
-  var xong = false, t = setTimeout(function () { if (!xong) location.href = SCAN; }, 1400);
+var APPS = { scan: 'https://scan3code.github.io/SCANBARCODE/', scan2: 'https://scan3code.github.io/SCAN-GI-/' };
+// Mở app đã cài sẵn trên máy (Android: thử mở thẳng app, không được thì mở như web thường). Khung hiện tại giữ nguyên, quay lại không phải tải lại.
+var moApp = function (url) {
+  var xong = false, t = setTimeout(function () { if (!xong) location.href = url; }, 1400);
   document.addEventListener('visibilitychange', function () { if (document.hidden) { xong = true; clearTimeout(t); } });
-  if (/Android/i.test(navigator.userAgent)) location.href = 'intent://' + SCAN.replace(/^https:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;end';
-  else location.href = SCAN;
-};
-var sang = function (to) {   // to: 'tra' | 'loc' | 'scan'
-  if (to === 'scan') return moScan();
-  var dich = to === 'loc' ? kmLink : traLink;
-  if (!dich) return tbao('Chưa có link web lọc KM. Vào Cài đặt (thêm ?cd sau địa chỉ app) để dán link, hoặc bấm vào một thông báo KM một lần là app tự nhớ.');
-  moLai(dich + '?app=1');
+  if (/Android/i.test(navigator.userAgent)) location.href = 'intent://' + url.replace(/^https:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;end';
+  else location.href = url;
 };
 var bang = $('bang');
-$('luoi').onclick = function (e) { e.stopPropagation(); bang.hidden = !bang.hidden; };
+var capNhat = function () { [].forEach.call(bang.querySelectorAll('a'), function (a) { var d = a.getAttribute('data-d'); a.className = (d === cur) ? 'on' : ''; }); };
+// Hộp thư: phủ lên trên web đang mở (không làm mất trạng thái web bên dưới)
+var hop = null;
+var dongHop = function () { if (hop) { hop.parentNode && hop.parentNode.removeChild(hop); hop = null; } };
+var moHop = function () {
+  var d = linkCua(cur); if (!d) return;
+  if (laTb || qs.has('cd')) return moLai(d + '?app=1&tb=ds');
+  dongHop(); hop = document.createElement('iframe'); hop.className = 'lop'; hop.title = 'Hộp thư'; hop.src = d + '?app=1&tb=ds'; document.body.appendChild(hop);
+};
+var taoKhung = function (to) {   // tạo khung cho web 'to' (nếu chưa có), để ẩn
+  if (web[to] || !linkCua(to)) return;
+  var n = document.createElement('iframe'); n.className = 'web'; n.title = to; n.hidden = true;
+  n.setAttribute('allow', $('khung').getAttribute('allow')); n.src = linkCua(to) + '?app=1';
+  document.body.insertBefore(n, $('khung').nextSibling); web[to] = n; vuaKhung();
+};
+var doi = function (to) {   // to: 'tra' | 'loc' | 'scan' | 'scan2'
+  if (APPS[to]) return moApp(APPS[to]);
+  if (to !== 'tra' && to !== 'loc') return;
+  var dich = linkCua(to);
+  if (!dich) return tbao('Chưa có link web lọc KM. Vào Cài đặt (thêm ?cd sau địa chỉ app) để dán link, hoặc bấm vào một thông báo KM một lần là app tự nhớ.');
+  if (laTb || qs.has('cd')) return moLai(dich + '?app=1');
+  dongHop();
+  taoKhung(to);
+  for (var k in web) web[k].hidden = (k !== to);
+  cur = to; dangLoc = to === 'loc'; capNhat();
+};
+tat.onclick = function (e) { e.stopPropagation(); bang.hidden = !bang.hidden; };
 document.addEventListener('click', function (e) { if (!bang.hidden && !bang.contains(e.target)) bang.hidden = true; });
 bang.onclick = function (e) {
   var a = e.target; while (a && a !== bang && !(a.getAttribute && a.getAttribute('data-d'))) a = a.parentNode;
   if (!a || a === bang) return; e.preventDefault();
   var d = a.getAttribute('data-d'); bang.hidden = true;
-  if (d === 'ds') moLai(duongVao('tb=ds')); else if ((d === 'loc' && dangLoc) || (d === 'tra' && !dangLoc)) return; else sang(d);
+  if (d === 'ds') moHop(); else doi(d);
 };
-[].forEach.call(bang.querySelectorAll('a'), function (a) { var d = a.getAttribute('data-d'); if ((d === 'loc' && dangLoc) || (d === 'tra' && !dangLoc)) a.className = 'on'; });
-ch.onclick = function () { moLai(duongVao('tb=ds')); };
-tat.onclick = function () { sang(dangLoc ? 'tra' : 'loc'); };
+capNhat();
+ch.onclick = moHop;
 // Trang thông báo nhờ app mở đường tắt (chỉ nhận từ Google, chỉ mở link của bạn)
 window.addEventListener('message', function (e) {
   if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)) return;
   var to = e.data && (e.data.tbGo || (e.data.tbHome === 1 ? 'tra' : ''));
-  if (to !== 'tra' && to !== 'loc' && to !== 'scan') return;
-  if (to === 'scan' || (to === 'loc' ? kmLink : traLink)) sang(to); else { try { e.source.postMessage({ tbMsg: 'Chưa có link web lọc KM. Vào Cài đặt của app (thêm ?cd sau địa chỉ) để dán link.' }, '*'); } catch (x) {} }
+  if (to !== 'tra' && to !== 'loc' && !APPS[to]) return;
+  if (APPS[to] || linkCua(to)) doi(to); else { try { e.source.postMessage({ tbMsg: 'Chưa có link web lọc KM. Vào Cài đặt của app (thêm ?cd sau địa chỉ) để dán link.' }, '*'); } catch (x) {} }
 });
 if (m || f) history.replaceState(null, '', location.pathname + (qs.has('cd') ? '?cd' : ''));
 
@@ -149,9 +185,11 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
 $('cai').onclick = function () { if (hoan) { hoan.prompt(); hoan = null; $('cai').hidden = true; } };
 
 // 3. Thông báo đẩy (OneSignal)
-var s = document.createElement('script');
-s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true;
-document.head.appendChild(s);
+// Tải SDK thông báo SAU khi web đã hiện (không tranh băng thông với web tra tồn)
+var nap = function () { if (nap.da) return; nap.da = 1; var s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s); };
+if (qs.has('cd')) nap(); else { $('khung').addEventListener('load', function () { setTimeout(nap, 600); }); setTimeout(nap, 7000); }
+// Nạp sẵn web còn lại ở chế độ nền để chuyển qua lại là có ngay
+if (!laTb && !qs.has('cd')) $('khung').addEventListener('load', function () { setTimeout(function () { var o = cur === 'loc' ? 'tra' : 'loc'; taoKhung(o); }, 2500); }, { once: true });
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function (OneSignal) {
   var goc = location.pathname.replace(/[^\/]*$/, '');
