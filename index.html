@@ -7,7 +7,7 @@
 // Bố cục 980px của web tra tồn được giữ bằng cách thu nhỏ khung chứa (xem hàm vuaKhung bên dưới).
 (function () {
   var m = document.createElement('meta'); m.name = 'viewport';
-  m.content = 'width=device-width,initial-scale=1,viewport-fit=cover';
+  m.content = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
   document.head.appendChild(m);
 })();
 </script>
@@ -43,10 +43,11 @@ h2{margin:0 0 6px;color:#38bdf8}
 input{width:100%;padding:12px;font:inherit;border:1px solid #243052;border-radius:10px;background:#0f1a33;color:#fff}
 #tt{margin-top:12px;white-space:pre-line}
 a{color:#7dd3fc}
-#lan{position:fixed;top:calc(env(safe-area-inset-top) + calc(var(--z,1)*6px));right:calc(var(--z,1)*6px);z-index:5;display:flex;gap:calc(var(--z,1)*5px);opacity:.78}
+#lan{position:fixed;top:62%;right:calc(var(--z,1)*6px);touch-action:none;z-index:5;display:flex;gap:calc(var(--z,1)*5px);opacity:.78}
 #lan button{display:flex;align-items:center;gap:calc(var(--z,1)*4px);height:calc(var(--z,1)*30px);padding:0 calc(var(--z,1)*10px);border:1px solid rgba(56,189,248,.5);border-radius:calc(var(--z,1)*15px);background:rgba(5,11,23,.72);color:#e0f2fe;font:600 calc(var(--z,1)*12.5px)/1 -apple-system,Roboto,sans-serif;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #lan button.tron{width:calc(var(--z,1)*30px);padding:0;justify-content:center;font-size:calc(var(--z,1)*14px)}
 #chuong.tatTb{position:relative}#chuong.tatTb::after{content:'!';position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;border-radius:50%;background:#ef4444;color:#fff;font:800 10px/15px sans-serif;text-align:center;box-shadow:0 0 0 2px #0a1020}
+#bang .zm{display:flex;gap:calc(var(--z,1)*6px);margin-top:calc(var(--z,1)*6px)}#bang .zm button{flex:1;height:calc(var(--z,1)*38px);border-radius:calc(var(--z,1)*11px);border:1px solid rgba(56,189,248,.45);background:rgba(255,255,255,.07);color:#eaf2ff;font:700 calc(var(--z,1)*14px)/1 -apple-system,Roboto,sans-serif}#bang .zm button:active{background:rgba(255,255,255,.18)}
 #bang{position:fixed;top:calc(env(safe-area-inset-top) + calc(var(--z,1)*42px));right:calc(var(--z,1)*6px);z-index:5;width:calc(var(--z,1)*236px);padding:calc(var(--z,1)*8px);border-radius:calc(var(--z,1)*16px);background:rgba(10,18,36,.46);border:1px solid rgba(148,180,255,.22);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 28px rgba(0,0,0,.35)}
 #bang .tit{margin:calc(var(--z,1)*2px) calc(var(--z,1)*6px) calc(var(--z,1)*6px);color:rgba(200,215,245,.7);font:600 calc(var(--z,1)*11px)/1 -apple-system,Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 #bang a{display:flex;align-items:center;gap:calc(var(--z,1)*10px);padding:calc(var(--z,1)*9px) calc(var(--z,1)*10px);margin-top:calc(var(--z,1)*4px);border-radius:calc(var(--z,1)*11px);background:rgba(255,255,255,.06);border:1px solid transparent;color:#eaf2ff;text-decoration:none;font:600 calc(var(--z,1)*14px)/1.2 -apple-system,Roboto,sans-serif}
@@ -62,7 +63,7 @@ a{color:#7dd3fc}
 <div id="kd"><img src="icon-192.png" alt=""><div class="vong"></div><p>Đang mở…</p></div>
 <iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
 <div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button></div>
-<div id="bang" hidden><div class="tit">Chuyển nhanh</div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a></div>
+<div id="bang" hidden><div class="tit">Chuyển nhanh</div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
 <div id="bao" hidden></div>
 <section id="cd" hidden>
   <h2>Cài đặt thông báo</h2>
@@ -102,10 +103,10 @@ var zz = Math.max(1, innerWidth / (screen.width || innerWidth)), ch = $('chuong'
 document.documentElement.style.setProperty('--z', zz);
 // Các web tra tồn / lọc KM dựng cho màn rộng: vẽ khung rộng W rồi thu nhỏ vừa màn hình (bấm cảm ứng vẫn trúng đúng nút)
 var vuaKhung = function () {
-  var W = Math.min(1800, Math.max(700, parseInt(doc('w'), 10) || 1120)), s = innerWidth / W;   // 1120 ≈ độ rộng Chrome tự mở ra khi mở thẳng web tra tồn
+  var W = Math.min(1800, Math.max(400, parseInt(doc('w'), 10) || 1120)), s = innerWidth / W;   // 1120 ≈ độ rộng Chrome tự mở ra khi mở thẳng web tra tồn
   [].forEach.call(document.querySelectorAll('iframe.web'), function (k) {
     var Wk = W, sk = s;
-    if (k.title === 'loc') { Wk = Math.min(1800, Math.max(500, parseInt(doc('wk'), 10) || W)); sk = innerWidth / Wk; }   // web lọc KM cũng bố cục rộng như khi mở trong Chrome
+    if (k.title === 'loc') { Wk = Math.min(1800, Math.max(400, parseInt(doc('wk'), 10) || W)); sk = innerWidth / Wk; }   // web lọc KM cũng bố cục rộng như khi mở trong Chrome
     if (laTb || qs.has('cd') || sk >= 1) { k.style.cssText = ''; return; }
     k.style.cssText = 'right:auto;bottom:auto;top:0;left:0;width:' + Wk + 'px;height:' + Math.ceil(innerHeight / sk) + 'px;transform:scale(' + sk + ');transform-origin:0 0';
   });
@@ -157,14 +158,53 @@ var doi = function (to) {   // to: 'tra' | 'loc' | 'scan' | 'scan2'
   for (var k in web) web[k].className = (k === to ? 'web' : 'web bi');
   cur = to; dangLoc = to === 'loc'; capNhat();
 };
-tat.onclick = function (e) { e.stopPropagation(); bang.hidden = !bang.hidden; };
+tat.onclick = function (e) { e.stopPropagation(); bang.hidden = !bang.hidden; if (!bang.hidden) datBang(); };
 document.addEventListener('click', function (e) { if (!bang.hidden && !bang.contains(e.target)) bang.hidden = true; });
 bang.onclick = function (e) {
+  var zb = e.target.closest ? e.target.closest('[data-z]') : null;
+  if (zb) { e.preventDefault(); return phong(zb.getAttribute('data-z') === 'in' ? 1.15 : 1 / 1.15); }
   var a = e.target; while (a && a !== bang && !(a.getAttribute && a.getAttribute('data-d'))) a = a.parentNode;
   if (!a || a === bang) return; e.preventDefault();
   var d = a.getAttribute('data-d'); bang.hidden = true;
   if (d === 'ds') moHop(); else doi(d);
 };
+
+// Phóng to / thu nhỏ bằng nút (thay cho chụm tay: chụm tay làm lệch vùng bấm trong khung)
+var phong = function (f) {
+  var key = cur === 'loc' ? 'wk' : 'w', W0 = parseInt(doc(key), 10) || parseInt(doc('w'), 10) || 1120;
+  var W1 = Math.round(Math.min(1800, Math.max(400, W0 / f)));
+  ghi(key, String(W1)); vuaKhung(); tbao('Độ phóng: ' + Math.round(1120 / W1 * 100) + '%');
+};
+// Kéo nút 🔔 / ⠿ Web đi chỗ khác (nhớ vị trí); chạm nhẹ vẫn là bấm bình thường
+var lan = $('lan'), keo = null, daKeo = false;
+var datLan = function (x, y) {
+  var w = lan.offsetWidth, h = lan.offsetHeight;
+  x = Math.min(Math.max(4, x), innerWidth - w - 4); y = Math.min(Math.max(4, y), innerHeight - h - 4);
+  lan.style.left = x + 'px'; lan.style.top = y + 'px'; lan.style.right = 'auto'; return [x, y];
+};
+var datBang = function () {   // bảng chuyển nhanh mở ngay cạnh nút, trong màn hình
+  var r = lan.getBoundingClientRect(), bw = bang.offsetWidth || 236, bh = bang.offsetHeight || 300;
+  var x = Math.min(Math.max(6, r.right - bw), innerWidth - bw - 6);
+  var y = r.top - bh - 6 >= 6 ? r.top - bh - 6 : Math.min(r.bottom + 6, innerHeight - bh - 6);
+  bang.style.left = x + 'px'; bang.style.right = 'auto'; bang.style.top = Math.max(6, y) + 'px';
+};
+try { var vt = JSON.parse(localStorage.getItem('scfp_vt') || 'null'); if (vt) { setTimeout(function () { datLan(vt[0] * innerWidth, vt[1] * innerHeight); }, 0); } } catch (x) {}
+lan.addEventListener('pointerdown', function (e) { var r = lan.getBoundingClientRect(); keo = { px: e.clientX, py: e.clientY, x: r.left, y: r.top, id: e.pointerId }; daKeo = false; });
+lan.addEventListener('pointermove', function (e) {
+  if (!keo || e.pointerId !== keo.id) return;
+  var dx = e.clientX - keo.px, dy = e.clientY - keo.py;
+  if (!daKeo && Math.abs(dx) + Math.abs(dy) < 8) return;
+  if (!daKeo) { daKeo = true; bang.hidden = true; try { lan.setPointerCapture(e.pointerId); } catch (x) {} lan.style.opacity = '1'; }
+  datLan(keo.x + dx, keo.y + dy); e.preventDefault();
+});
+var tha = function (e) {
+  if (!keo) return; var was = daKeo; keo = null; lan.style.opacity = '';
+  if (was) { var r = lan.getBoundingClientRect(); try { localStorage.setItem('scfp_vt', JSON.stringify([r.left / innerWidth, r.top / innerHeight])); } catch (x) {} setTimeout(function () { daKeo = false; }, 60); }
+};
+lan.addEventListener('pointerup', tha); lan.addEventListener('pointercancel', tha);
+lan.addEventListener('click', function (e) { if (daKeo) { e.stopPropagation(); e.preventDefault(); } }, true);
+addEventListener('resize', function () { if (lan.style.left) { var r = lan.getBoundingClientRect(); datLan(r.left, r.top); } });
+
 capNhat();
 ch.onclick = moHop;
 // Trang thông báo nhờ app mở đường tắt (chỉ nhận từ Google, chỉ mở link của bạn)
