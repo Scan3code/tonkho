@@ -59,6 +59,7 @@ a{color:#7dd3fc}
   <p id="tt" role="status"></p>
   <p class="nho" id="ios" hidden>iPhone: bấm nút Chia sẻ của Safari, chọn “Thêm vào MH chính”, mở app từ icon rồi bấm lại “Bật thông báo”. Cần iOS 16.4 trở lên.</p>
   <details><summary class="nho">Đổi link web tra tồn (không bắt buộc)</summary><input id="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><button class="nut phu" id="luuurl">Lưu link</button></details>
+  <details><summary class="nho">Độ rộng bố cục web (mặc định 1120; số lớn hơn = chữ nhỏ hơn, bảng thoáng hơn)</summary><input id="rong" inputmode="numeric" placeholder="1120"><button class="nut phu" id="luurong">Lưu độ rộng</button></details>
   <details><summary class="nho">Link web lọc KM (cho đường tắt)</summary><input id="kmurl" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><button class="nut phu" id="luukm">Lưu link web lọc KM</button></details>
   <button class="nut phu" id="hop">Mở hộp thư thông báo</button>
   <button class="nut phu" id="vao">Vào web tra tồn</button>
@@ -88,7 +89,7 @@ var zz = Math.max(1, innerWidth / (screen.width || innerWidth)), ch = $('chuong'
 document.documentElement.style.setProperty('--z', zz);
 // Web tra tồn/web lọc dựng cho ~980px: vẽ khung rộng 980px rồi thu nhỏ vừa màn hình (bấm cảm ứng vẫn trúng đúng nút)
 var vuaKhung = function () {
-  var k = $('khung'), W = 980, s = innerWidth / W;
+  var k = $('khung'), W = Math.min(1800, Math.max(700, parseInt(doc('w'), 10) || 1120)), s = innerWidth / W;   // 1120 ≈ độ rộng Chrome tự mở ra khi mở thẳng web tra tồn (đủ chỗ cho cột SL Đặt)
   if (laTb || qs.has('cd') || s >= 1) { k.style.cssText = ''; return; }
   k.style.cssText = 'right:auto;bottom:auto;top:0;left:0;width:' + W + 'px;height:' + Math.ceil(innerHeight / s) + 'px;transform:scale(' + s + ');transform-origin:0 0';
 };
@@ -136,7 +137,8 @@ window.addEventListener('message', function (e) {
 if (m || f) history.replaceState(null, '', location.pathname + (qs.has('cd') ? '?cd' : ''));
 
 // 2. Giao diện cài đặt
-$('url').value = ''; $('kmurl').value = doc('km');
+$('url').value = ''; $('kmurl').value = doc('km'); $('rong').value = doc('w') || '';
+$('luurong').onclick = function () { var n = parseInt($('rong').value, 10); if (!(n >= 700 && n <= 1800)) return bao('Nhập số từ 700 đến 1800 (mặc định 1120).'); ghi('w', String(n)); bao('Đã lưu. Mở lại app để áp dụng.'); };
 $('luukm').onclick = function () { var u = $('kmurl').value.trim(); if (!okLink(u)) return bao('Link phải bắt đầu bằng https://script.google.com/macros/s/ và kết thúc bằng /exec'); ghi('km', u.split('?')[0]); bao('Đã lưu link web lọc KM.'); };
 $('hop').onclick = function () { location.href = location.pathname + '?f=' + encodeURIComponent(doc('url') + '?tb=ds'); };
 $('truc').onclick = function () { location.href = doc('url') + '?app=1'; };
