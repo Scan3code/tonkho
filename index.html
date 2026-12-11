@@ -103,8 +103,11 @@ document.documentElement.style.setProperty('--z', zz);
 var vuaKhung = function () {
   var W = Math.min(1800, Math.max(700, parseInt(doc('w'), 10) || 1120)), s = innerWidth / W;   // 1120 ≈ độ rộng Chrome tự mở ra khi mở thẳng web tra tồn
   [].forEach.call(document.querySelectorAll('iframe.web'), function (k) {
-    if (laTb || qs.has('cd') || s >= 1) { k.style.cssText = ''; return; }
-    k.style.cssText = 'right:auto;bottom:auto;top:0;left:0;width:' + W + 'px;height:' + Math.ceil(innerHeight / s) + 'px;transform:scale(' + s + ');transform-origin:0 0';
+    var Wk = W, sk = s;
+    // Web lọc KM dựng cho màn điện thoại: để đúng độ rộng máy (không thu nhỏ), trừ khi đặt riêng 'wk'
+    if (k.title === 'loc') { Wk = parseInt(doc('wk'), 10) || 0; sk = Wk ? innerWidth / Wk : 1; }
+    if (laTb || qs.has('cd') || sk >= 1) { k.style.cssText = ''; return; }
+    k.style.cssText = 'right:auto;bottom:auto;top:0;left:0;width:' + Wk + 'px;height:' + Math.ceil(innerHeight / sk) + 'px;transform:scale(' + sk + ');transform-origin:0 0';
   });
 };
 $('khung').className = 'web';
