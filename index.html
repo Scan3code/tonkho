@@ -45,6 +45,7 @@ a{color:#7dd3fc}
 #lan{position:fixed;top:calc(env(safe-area-inset-top) + calc(var(--z,1)*6px));right:calc(var(--z,1)*6px);z-index:5;display:flex;gap:calc(var(--z,1)*5px);opacity:.78}
 #lan button{display:flex;align-items:center;gap:calc(var(--z,1)*4px);height:calc(var(--z,1)*30px);padding:0 calc(var(--z,1)*10px);border:1px solid rgba(56,189,248,.5);border-radius:calc(var(--z,1)*15px);background:rgba(5,11,23,.72);color:#e0f2fe;font:600 calc(var(--z,1)*12.5px)/1 -apple-system,Roboto,sans-serif;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #lan button.tron{width:calc(var(--z,1)*30px);padding:0;justify-content:center;font-size:calc(var(--z,1)*14px)}
+#chuong.tatTb{position:relative}#chuong.tatTb::after{content:'!';position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;border-radius:50%;background:#ef4444;color:#fff;font:800 10px/15px sans-serif;text-align:center;box-shadow:0 0 0 2px #0a1020}
 #bang{position:fixed;top:calc(env(safe-area-inset-top) + calc(var(--z,1)*42px));right:calc(var(--z,1)*6px);z-index:5;width:calc(var(--z,1)*236px);padding:calc(var(--z,1)*8px);border-radius:calc(var(--z,1)*16px);background:rgba(10,18,36,.46);border:1px solid rgba(148,180,255,.22);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 28px rgba(0,0,0,.35)}
 #bang .tit{margin:calc(var(--z,1)*2px) calc(var(--z,1)*6px) calc(var(--z,1)*6px);color:rgba(200,215,245,.7);font:600 calc(var(--z,1)*11px)/1 -apple-system,Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 #bang a{display:flex;align-items:center;gap:calc(var(--z,1)*10px);padding:calc(var(--z,1)*9px) calc(var(--z,1)*10px);margin-top:calc(var(--z,1)*4px);border-radius:calc(var(--z,1)*11px);background:rgba(255,255,255,.06);border:1px solid transparent;color:#eaf2ff;text-decoration:none;font:600 calc(var(--z,1)*14px)/1.2 -apple-system,Roboto,sans-serif}
@@ -201,9 +202,31 @@ OneSignalDeferred.push(async function (OneSignal) {
       serviceWorkerParam: { scope: goc + 'push/onesignal/' }
     });
     sdk = OneSignal;
-    if (OneSignal.User.PushSubscription.optedIn) { OneSignal.User.addTag('ma', MA); bao('✅ Thông báo đang bật trên máy này.'); }
+    // Tự đăng ký lại mỗi lần mở app: nếu quyền vẫn còn mà đăng ký đã mất thì đăng ký lại, và luôn gắn lại mã app
+    var PS = OneSignal.User.PushSubscription, lanDau = true;
+    var dongBo = async function () {
+      try {
+        if (!PS.optedIn && window.Notification && Notification.permission === 'granted') await PS.optIn();
+        if (PS.optedIn) { OneSignal.User.addTag('ma', MA); $('chuong').className = ''; if (lanDau) bao('✅ Thông báo đang bật trên máy này.'); }
+        else $('chuong').className = 'tatTb';
+      } catch (x) { $('chuong').className = 'tatTb'; }
+      lanDau = false;
+    };
+    await dongBo();
+    try { PS.addEventListener('change', dongBo); } catch (x) {}
+    setInterval(dongBo, 10 * 60 * 1000);
   } catch (e) { bao('Không khởi động được thông báo: ' + e.message); }
 });
+var chuongMo = $('chuong').onclick;
+$('chuong').onclick = async function () {   // chuông có chấm đỏ = máy chưa nhận được thông báo: bấm là xin quyền/đăng ký lại
+  try {
+    if (sdk && !sdk.User.PushSubscription.optedIn && window.Notification && Notification.permission !== 'denied') {
+      await sdk.Notifications.requestPermission(); await sdk.User.PushSubscription.optIn(); sdk.User.addTag('ma', MA);
+      if (sdk.User.PushSubscription.optedIn) { $('chuong').className = ''; bao('✅ Đã bật lại thông báo trên máy này.'); }
+    } else if (sdk && window.Notification && Notification.permission === 'denied') bao('Thông báo đang bị chặn. Vào Cài đặt điện thoại > Ứng dụng > app này > Thông báo để bật.');
+  } catch (x) {}
+  if (chuongMo) chuongMo();
+};
 $('luu').onclick = async function () {
   if (ios && !daCai) return bao('iPhone: hãy thêm app ra màn hình chính, mở từ icon rồi bấm lại.');
   if (!sdk) return bao('Dịch vụ thông báo chưa sẵn sàng. Kiểm tra mạng rồi thử lại.');
