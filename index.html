@@ -262,7 +262,7 @@ else if (gocMode && !laTb) {   // khởi động: vào thẳng web gốc; mỗi 
     ghi('sync', String(Date.now())); if (!vaoGoc(cur)) khungCu();
   };
   window.tbPronto = function (ok) { vao(ok); };
-  if (!den) vao(true); else { nap(); setTimeout(function () { vao(true); }, 5000); }
+  if (!den) vao(true); else { nap(); setTimeout(function () { vao(true); }, 3500); }
 }
 else { $('khung').addEventListener('load', function () { setTimeout(nap, 600); }); setTimeout(nap, 7000); }
 // Nạp sẵn web còn lại ở chế độ nền để chuyển qua lại là có ngay
