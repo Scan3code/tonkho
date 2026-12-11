@@ -26,6 +26,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{overscroll-behavior:none;margin:0;height:100%;background:#000;color:#e7ecf8;font:16px/1.45 -apple-system,Roboto,sans-serif}
+iframe.bi{visibility:hidden;pointer-events:none;z-index:-1}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
 #kd{position:fixed;inset:0;z-index:3;background:#02081c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .25s}
 #kd img{width:96px;height:96px;border-radius:22px;box-shadow:0 0 40px rgba(34,211,238,.35)}
@@ -104,8 +105,7 @@ var vuaKhung = function () {
   var W = Math.min(1800, Math.max(700, parseInt(doc('w'), 10) || 1120)), s = innerWidth / W;   // 1120 ≈ độ rộng Chrome tự mở ra khi mở thẳng web tra tồn
   [].forEach.call(document.querySelectorAll('iframe.web'), function (k) {
     var Wk = W, sk = s;
-    // Web lọc KM dựng cho màn điện thoại: để đúng độ rộng máy (không thu nhỏ), trừ khi đặt riêng 'wk'
-    if (k.title === 'loc') { Wk = parseInt(doc('wk'), 10) || 0; sk = Wk ? innerWidth / Wk : 1; }
+    if (k.title === 'loc') { Wk = Math.min(1800, Math.max(500, parseInt(doc('wk'), 10) || W)); sk = innerWidth / Wk; }   // web lọc KM cũng bố cục rộng như khi mở trong Chrome
     if (laTb || qs.has('cd') || sk >= 1) { k.style.cssText = ''; return; }
     k.style.cssText = 'right:auto;bottom:auto;top:0;left:0;width:' + Wk + 'px;height:' + Math.ceil(innerHeight / sk) + 'px;transform:scale(' + sk + ');transform-origin:0 0';
   });
@@ -142,7 +142,7 @@ var moHop = function () {
 };
 var taoKhung = function (to) {   // tạo khung cho web 'to' (nếu chưa có), để ẩn
   if (web[to] || !linkCua(to)) return;
-  var n = document.createElement('iframe'); n.className = 'web'; n.title = to; n.hidden = true;
+  var n = document.createElement('iframe'); n.className = 'web bi'; n.title = to;
   n.setAttribute('allow', $('khung').getAttribute('allow')); n.src = linkCua(to) + '?app=1';
   document.body.insertBefore(n, $('khung').nextSibling); web[to] = n; vuaKhung();
 };
@@ -154,7 +154,7 @@ var doi = function (to) {   // to: 'tra' | 'loc' | 'scan' | 'scan2'
   if (laTb || qs.has('cd')) return moLai(dich + '?app=1');
   dongHop();
   taoKhung(to);
-  for (var k in web) web[k].hidden = (k !== to);
+  for (var k in web) web[k].className = (k === to ? 'web' : 'web bi');
   cur = to; dangLoc = to === 'loc'; capNhat();
 };
 tat.onclick = function (e) { e.stopPropagation(); bang.hidden = !bang.hidden; };
