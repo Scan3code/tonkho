@@ -124,10 +124,11 @@ var cur = (!!kmLink && goc === kmLink) ? 'loc' : 'tra';       // web đang hiệ
 var dangLoc = cur === 'loc', web = {}; web[cur] = $('khung');  // mỗi web 1 khung riêng, giữ nguyên trạng thái khi chuyển qua lại (không tải lại)
 var linkCua = function (w) { return w === 'loc' ? kmLink : traLink; };
 // Mở THẲNG web gốc (không nhúng trong khung): zoom, chạm, cuộn y hệt khi mở web bằng Chrome. Nút 🔔 ⠿ Web nằm sẵn trong web.
+var daDi = false;   // đã chuyển sang web gốc; khi quay lại app (Back / đóng tab web) thì hiện menu thay vì màn chờ
 var gocMode = doc('che') !== 'khung' && !qs.has('khung') && !qs.has('cd');
 var vaoGoc = function (to) {   // địa chỉ thường của web, không kèm thông tin về web khác (web gốc không biết gì về các web còn lại)
   var dich = linkCua(to); if (!dich) return false;
-  var di = function () { setTimeout(function () { location.href = dich; }, 0); };   // chuyển SAU khi trang nạp xong để nút Back quay về menu của app (nếu chuyển sớm, Chrome sẽ thay thế thay vì thêm lịch sử)
+  var di = function () { setTimeout(function () { daDi = true; location.href = dich; }, 0); };   // chuyển SAU khi trang nạp xong để nút Back quay về menu của app (nếu chuyển sớm, Chrome sẽ thay thế thay vì thêm lịch sử)
   if (document.readyState === 'complete') di(); else addEventListener('load', di, { once: true });
   return true;
 };
@@ -271,7 +272,9 @@ else if (gocMode && !laTb) {   // khởi động: vào thẳng web gốc; mỗi 
   };
   window.tbPronto = function (ok) { vao(ok); };
   var navT = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type;
-  window.addEventListener('pageshow', function (e) { if (e.persisted) moMenu(); });     // bấm Back từ web quay về app => hiện menu
+  window.addEventListener('pageshow', function (e) { if (e.persisted || daDi) { daDi = false; moMenu(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && daDi) { daDi = false; moMenu(); } });
+  window.addEventListener('focus', function () { if (daDi) { daDi = false; moMenu(); } });     // bấm Back từ web quay về app => hiện menu
   if (qs.get('to')) { vao.d = 1; vaoTheo(qs.get('to')); }                              // lối tắt giữ icon app
   else if (navT === 'back_forward') { vao.d = 1; moMenu(); }
   else if (!den) vao(true); else { nap(); setTimeout(function () { vao(true); }, 3500); }
