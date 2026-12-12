@@ -63,7 +63,7 @@ a{color:#7dd3fc}
 <div id="kd"><img src="icon-192.png" alt=""><div class="vong"></div><p>Đang mở…</p></div>
 <iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
 <div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button></div>
-<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 12/12-B</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
+<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 12/12-D</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
 <div id="bao" hidden></div>
 <section id="cd" hidden>
   <h2>Cài đặt thông báo</h2>
@@ -128,7 +128,7 @@ var daDi = false;   // đã chuyển sang web gốc; khi quay lại app (Back / 
 var gocMode = doc('che') !== 'khung' && !qs.has('khung') && !qs.has('cd');
 var vaoGoc = function (to) {   // địa chỉ thường của web, không kèm thông tin về web khác (web gốc không biết gì về các web còn lại)
   var dich = linkCua(to); if (!dich) return false;
-  var di = function () { setTimeout(function () { daDi = true; location.href = dich; }, 0); };   // chuyển SAU khi trang nạp xong để nút Back quay về menu của app (nếu chuyển sớm, Chrome sẽ thay thế thay vì thêm lịch sử)
+  var di = function () { setTimeout(function () { daDi = true; location.href = dich + '?ap=1'; }, 0); };   // chuyển SAU khi trang nạp xong để nút Back quay về menu của app (nếu chuyển sớm, Chrome sẽ thay thế thay vì thêm lịch sử)
   if (document.readyState === 'complete') di(); else addEventListener('load', di, { once: true });
   return true;
 };
@@ -222,12 +222,13 @@ addEventListener('resize', function () { if (lan.style.left) { var r = lan.getBo
 
 // Menu của app (chỉ có ở app vỏ, web gốc không chứa bất kỳ đường dẫn nào sang web khác).
 // Vào menu bằng: nút Back từ web, hoặc giữ icon app (Tra tồn / Lọc KM / Hộp thư / Menu).
-var moMenu = function () {
+var moMenu = function (hep) {   // hep = menu rút gọn (từ web Lọc KM): không có Tra tồn và Hộp thư
+  [].forEach.call(bang.querySelectorAll('a'), function (a) { var d = a.getAttribute('data-d'); a.style.display = (hep && (d === 'tra' || d === 'ds')) ? 'none' : ''; });
   kd.hidden = true; document.body.style.background = '#050b17';
   bang.hidden = false; bang.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,calc(var(--z,1)*300px));right:auto;bottom:auto';
   bang.setAttribute('data-hub', '1'); capNhat();
 };
-var vaoTheo = function (to) { if (to === 'ds') { kd.hidden = true; moHop(); } else if (to === 'tra' || to === 'loc') { if (!vaoGoc(to)) moMenu(); } else moMenu(); };
+var vaoTheo = function (to) { if (to === 'ds') { kd.hidden = true; moHop(); } else if (to === 'tra' || to === 'loc') { if (!vaoGoc(to)) moMenu(); } else moMenu(to === 'km'); };
 
 capNhat();
 ch.onclick = moHop;
