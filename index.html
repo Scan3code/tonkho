@@ -125,16 +125,15 @@ var dangLoc = cur === 'loc', web = {}; web[cur] = $('khung');  // mỗi web 1 kh
 var linkCua = function (w) { return w === 'loc' ? kmLink : traLink; };
 // Mở THẲNG web gốc (không nhúng trong khung): zoom, chạm, cuộn y hệt khi mở web bằng Chrome. Nút 🔔 ⠿ Web nằm sẵn trong web.
 var gocMode = doc('che') !== 'khung' && !qs.has('khung') && !qs.has('cd');
-var vaoGoc = function (to, giu) {
+var vaoGoc = function (to) {   // địa chỉ thường của web, không kèm thông tin về web khác (web gốc không biết gì về các web còn lại)
   var dich = linkCua(to); if (!dich) return false;
-  var o = linkCua(to === 'tra' ? 'loc' : 'tra');
-  var u = dich + '?pill=1' + (o ? '&' + (to === 'tra' ? 'k' : 't') + '=' + encodeURIComponent(o) : '');
-  if (giu) location.href = u; else location.replace(u);
+  var di = function () { setTimeout(function () { location.href = dich; }, 0); };   // chuyển SAU khi trang nạp xong để nút Back quay về menu của app (nếu chuyển sớm, Chrome sẽ thay thế thay vì thêm lịch sử)
+  if (document.readyState === 'complete') di(); else addEventListener('load', di, { once: true });
   return true;
 };
 var khungCu = function () { $('khung').src = duongVao(); };   // kiểu cũ (nhúng trong khung) khi không có link hoặc mở bằng ?khung=1
 tat.textContent = '⠿ Web';
-$('lan').hidden = laTb || qs.has('cd');
+$('lan').hidden = laTb || qs.has('cd') || gocMode;
 var tbao = function (s) { var b = $('bao'); b.textContent = s; b.hidden = false; setTimeout(function () { b.hidden = true; }, 4000); };
 var moLai = function (u) { location.href = location.pathname + '?f=' + encodeURIComponent(u); };
 var APPS = { scan: 'https://scan3code.github.io/SCANBARCODE/', scan2: 'https://scan3code.github.io/SCAN-GI-/' };
@@ -166,7 +165,7 @@ var doi = function (to) {   // to: 'tra' | 'loc' | 'scan' | 'scan2'
   if (to !== 'tra' && to !== 'loc') return;
   var dich = linkCua(to);
   if (!dich) return tbao('Chưa có link web lọc KM. Vào Cài đặt (thêm ?cd sau địa chỉ app) để dán link, hoặc bấm vào một thông báo KM một lần là app tự nhớ.');
-  if (gocMode) return vaoGoc(to, true);
+  if (gocMode) return vaoGoc(to);
   if (laTb || qs.has('cd')) return moLai(dich + '?app=1');
   dongHop();
   taoKhung(to);
@@ -174,13 +173,13 @@ var doi = function (to) {   // to: 'tra' | 'loc' | 'scan' | 'scan2'
   cur = to; dangLoc = to === 'loc'; capNhat();
 };
 tat.onclick = function (e) { e.stopPropagation(); bang.hidden = !bang.hidden; if (!bang.hidden) datBang(); };
-document.addEventListener('click', function (e) { if (!bang.hidden && !bang.contains(e.target)) bang.hidden = true; });
+document.addEventListener('click', function (e) { if (!bang.hidden && !bang.getAttribute('data-hub') && !bang.contains(e.target)) bang.hidden = true; });
 bang.onclick = function (e) {
   var zb = e.target.closest ? e.target.closest('[data-z]') : null;
   if (zb) { e.preventDefault(); return phong(zb.getAttribute('data-z') === 'in' ? 1.15 : 1 / 1.15); }
   var a = e.target; while (a && a !== bang && !(a.getAttribute && a.getAttribute('data-d'))) a = a.parentNode;
   if (!a || a === bang) return; e.preventDefault();
-  var d = a.getAttribute('data-d'); bang.hidden = true;
+  var d = a.getAttribute('data-d'); if (!bang.getAttribute('data-hub')) bang.hidden = true;
   if (d === 'ds') moHop(); else doi(d);
 };
 
@@ -219,6 +218,15 @@ var tha = function (e) {
 lan.addEventListener('pointerup', tha); lan.addEventListener('pointercancel', tha);
 lan.addEventListener('click', function (e) { if (daKeo) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('resize', function () { if (lan.style.left) { var r = lan.getBoundingClientRect(); datLan(r.left, r.top); } });
+
+// Menu của app (chỉ có ở app vỏ, web gốc không chứa bất kỳ đường dẫn nào sang web khác).
+// Vào menu bằng: nút Back từ web, hoặc giữ icon app (Tra tồn / Lọc KM / Hộp thư / Menu).
+var moMenu = function () {
+  kd.hidden = true; document.body.style.background = '#050b17';
+  bang.hidden = false; bang.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,calc(var(--z,1)*300px));right:auto;bottom:auto';
+  bang.setAttribute('data-hub', '1'); capNhat();
+};
+var vaoTheo = function (to) { if (to === 'ds') { kd.hidden = true; moHop(); } else if (to === 'tra' || to === 'loc') { if (!vaoGoc(to)) moMenu(); } else moMenu(); };
 
 capNhat();
 ch.onclick = moHop;
@@ -262,7 +270,11 @@ else if (gocMode && !laTb) {   // khởi động: vào thẳng web gốc; mỗi 
     ghi('sync', String(Date.now())); if (!vaoGoc(cur)) khungCu();
   };
   window.tbPronto = function (ok) { vao(ok); };
-  if (!den) vao(true); else { nap(); setTimeout(function () { vao(true); }, 3500); }
+  var navT = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type;
+  window.addEventListener('pageshow', function (e) { if (e.persisted) moMenu(); });     // bấm Back từ web quay về app => hiện menu
+  if (qs.get('to')) { vao.d = 1; vaoTheo(qs.get('to')); }                              // lối tắt giữ icon app
+  else if (navT === 'back_forward') { vao.d = 1; moMenu(); }
+  else if (!den) vao(true); else { nap(); setTimeout(function () { vao(true); }, 3500); }
 }
 else { $('khung').addEventListener('load', function () { setTimeout(nap, 600); }); setTimeout(nap, 7000); }
 // Nạp sẵn web còn lại ở chế độ nền để chuyển qua lại là có ngay
