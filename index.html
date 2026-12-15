@@ -63,7 +63,7 @@ a{color:#7dd3fc}
 <div id="kd"><img src="icon-192.png" alt=""><div class="vong"></div><p>Đang mở…</p></div>
 <iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
 <div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button></div>
-<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 13/12-E</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
+<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 13/12-F</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
 <div id="bao" hidden></div>
 <section id="cd" hidden>
   <h2>Cài đặt thông báo</h2>
@@ -264,7 +264,16 @@ $('cai').onclick = function () { if (hoan) { hoan.prompt(); hoan = null; $('cai'
 
 // 3. Thông báo đẩy (OneSignal)
 // Tải SDK thông báo SAU khi web đã hiện (không tranh băng thông với web tra tồn)
-var nap = function () { if (nap.da) return; nap.da = 1; var s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s); };
+var nap = function () { if (nap.da) return; nap.da = 1;
+  var tai = function () { var s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s); };
+  // Tự chữa: lần mở trước phát hiện đăng ký bị Google báo hỏng => xóa dữ liệu đăng ký cũ của SDK TRƯỚC khi nạp SDK, để nó tạo đăng ký mới
+  if (doc('heal') === '1') {
+    ghi('heal', '');
+    var xong = function () { if (xong.d) return; xong.d = 1; tai(); };
+    try { var rq = indexedDB.deleteDatabase('ONE_SIGNAL_SDK_DB'); rq.onsuccess = rq.onerror = rq.onblocked = xong; } catch (e) { xong(); }
+    setTimeout(xong, 2500);
+  } else tai();
+};
 if (qs.has('cd')) nap();
 else if (gocMode && !laTb) {   // khởi động: vào thẳng web gốc; mỗi ~6 giờ ghé nạp thông báo 1 lần để giữ đăng ký nhận tin
   var den = Date.now() - (parseInt(doc('sync'), 10) || 0) > 6 * 3600 * 1000;
@@ -280,7 +289,7 @@ else if (gocMode && !laTb) {   // khởi động: vào thẳng web gốc; mỗi 
   window.addEventListener('focus', function () { if (daDi) { daDi = false; moMenu(); } });     // bấm Back từ web quay về app => hiện menu
   if (qs.get('to')) { vao.d = 1; vaoTheo(qs.get('to')); }                              // lối tắt giữ icon app
   else if (navT === 'back_forward') { vao.d = 1; moMenu(); }
-  else { nap(); setTimeout(function () { vao(true); }, 3000); }   // mỗi lần mở app: làm mới đăng ký nhận thông báo (tối đa ~3 giây) rồi vào web
+  else { nap(); setTimeout(function () { if (!sdk) vao(true); }, 6000); setTimeout(function () { vao(true); }, 20000); }   // mỗi lần mở app: kiểm tra đăng ký nhận thông báo rồi vào web (lần đầu của mỗi máy chờ ~8 giây, các lần sau gần như ngay)
 }
 else { $('khung').addEventListener('load', function () { setTimeout(nap, 600); }); setTimeout(nap, 7000); }
 // Nạp sẵn web còn lại ở chế độ nền để chuyển qua lại là có ngay
@@ -298,6 +307,24 @@ OneSignalDeferred.push(async function (OneSignal) {
     sdk = OneSignal;
     // Tự đăng ký lại mỗi lần mở app: nếu quyền vẫn còn mà đăng ký đã mất thì đăng ký lại, và luôn gắn lại mã app
     var PS = OneSignal.User.PushSubscription, lanDau = true;
+    // Máy chủ báo đăng ký của máy này đã hỏng (Google từ chối) => xóa máy hỏng, bỏ đăng ký cũ, tải lại để đăng ký mới. Tối đa 1 lần / 6 giờ.
+    var kiemTra = async function (id) {
+      try {
+        var now = Date.now();
+        if (now - (parseInt(doc('chk_t'), 10) || 0) < 2 * 3600 * 1000) return false;
+        ghi('chk_t', String(now));
+        var ct = new AbortController(); setTimeout(function () { ct.abort(); }, 4000);
+        var j = await (await fetch(doc('url') + '?tbchk=' + encodeURIComponent(id), { signal: ct.signal })).json();
+        if (!j || j.ok !== false) return false;
+        if (now - (parseInt(doc('heal_t'), 10) || 0) < 6 * 3600 * 1000) return false;
+        ghi('heal_t', String(now));
+        try { await fetch(doc('url') + '?tbchk=' + encodeURIComponent(id) + '&xoa=1'); } catch (e) {}
+        try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i = 0; i < rs.length; i++) { var sb = await rs[i].pushManager.getSubscription(); if (sb) await sb.unsubscribe(); } } catch (e) {}
+        ghi('tagid', ''); ghi('heal', '1'); ghi('chk_t', '0');
+        $('kd').querySelector('p').textContent = 'Đang đăng ký lại thông báo…';
+        location.reload(); return true;
+      } catch (e) { return false; }
+    };
     var dongBo = async function () {
       try {
         if (!PS.optedIn && window.Notification && Notification.permission === 'granted') await PS.optIn();
@@ -305,7 +332,24 @@ OneSignalDeferred.push(async function (OneSignal) {
         else $('chuong').className = 'tatTb';
       } catch (x) { $('chuong').className = 'tatTb'; }
       lanDau = false;
-      if (window.tbPronto) { var ok = PS.optedIn; window.tbPronto(ok); }
+      if (!window.tbPronto && PS.optedIn && PS.id && !dongBo.kt) { dongBo.kt = 1; kiemTra(PS.id); }   // mở app trực tiếp (không qua đường vào web gốc): vẫn kiểm tra đăng ký
+      if (window.tbPronto && !dongBo.cho) {
+        // Phải đợi SDK gửi xong lên máy chủ (tạo máy, gắn mã app) trước khi rời trang, nếu không đăng ký bị bỏ dở và tạo lại mỗi lần mở
+        if (!PS.optedIn) window.tbPronto(false);
+        else {
+          dongBo.cho = 1; var sid0 = null, t0 = Date.now(), kt = $('kd').querySelector('p');
+          var xong = function () { clearInterval(w); window.tbPronto(true); };
+          var w = setInterval(function () {
+            var id = PS.id, dt = Date.now() - t0;
+            if (id && doc('tagid') === id) {                                                // máy này đã gắn mã app từ trước: hỏi máy chủ đăng ký còn tốt không (tối đa 2 giờ/lần), rồi vào
+              clearInterval(w); kiemTra(id).then(function (da) { if (!da) window.tbPronto(true); }); return;
+            }
+            if (dt > 1500 && kt) kt.textContent = 'Đang kết nối thông báo…';
+            if (id && dt > 8000) { ghi('tagid', id); return xong(); }                      // đã có mã máy và đã chờ đủ để gửi xong
+            if (dt > 16000) xong();
+          }, 400);
+        }
+      }
     };
     await dongBo();
     try { PS.addEventListener('change', dongBo); } catch (x) {}
