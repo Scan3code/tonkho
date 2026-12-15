@@ -92,6 +92,7 @@ var okLink = function (u) { return /^https:\/\/script\.google\.com\/macros\/s\/[
 
 // 1. Link mở sẵn từ thông báo (?f=...) hoặc link cũ đã lưu (#u=...)
 var qs = new URLSearchParams(location.search), f = qs.get('f'), m = /[#&]u=([^&]+)/.exec(location.hash);
+if (qs.has('sua')) { ghi('chk_t', '0'); ghi('heal_t', '0'); }   // ?sua=1 : buộc kiểm tra và tự sửa đăng ký thông báo ngay (bỏ giới hạn 2 giờ / 6 giờ)
 if (qs.has('khung')) ghi('che', 'khung'); if (qs.has('goc')) ghi('che', 'goc');   // ?khung=1 : kiểu web nằm trong app (nhớ lại); ?goc=1 : về kiểu mở web gốc
 if (m) { try { var u0 = atob(decodeURIComponent(m[1])); if (okLink(u0)) ghi('url', u0); } catch (e) {} }
 var mo = (f && okLink(f)) ? f : doc('url');
