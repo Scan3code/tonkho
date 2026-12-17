@@ -92,7 +92,7 @@ var okLink = function (u) { return /^https:\/\/script\.google\.com\/macros\/s\/[
 
 // 1. Link mở sẵn từ thông báo (?f=...) hoặc link cũ đã lưu (#u=...)
 var qs = new URLSearchParams(location.search), f = qs.get('f'), m = /[#&]u=([^&]+)/.exec(location.hash);
-if (qs.has('sua')) { ghi('chk_t', '0'); ghi('heal_t', '0'); }   // ?sua=1 : buộc kiểm tra và tự sửa đăng ký thông báo ngay (bỏ giới hạn 2 giờ / 6 giờ)
+try { if (qs.has('sua') && !sessionStorage.getItem('scfp_sua')) { sessionStorage.setItem('scfp_sua', '1'); ghi('chk_t', '0'); ghi('heal_t', '0'); } } catch (e) {}   // ?sua=1 : buộc kiểm tra và tự sửa đăng ký thông báo ngay (bỏ giới hạn 2 giờ / 6 giờ)
 if (qs.has('khung')) ghi('che', 'khung'); if (qs.has('goc')) ghi('che', 'goc');   // ?khung=1 : kiểu web nằm trong app (nhớ lại); ?goc=1 : về kiểu mở web gốc
 if (m) { try { var u0 = atob(decodeURIComponent(m[1])); if (okLink(u0)) ghi('url', u0); } catch (e) {} }
 var mo = (f && okLink(f)) ? f : doc('url');
@@ -309,6 +309,8 @@ OneSignalDeferred.push(async function (OneSignal) {
     // Tự đăng ký lại mỗi lần mở app: nếu quyền vẫn còn mà đăng ký đã mất thì đăng ký lại, và luôn gắn lại mã app
     var PS = OneSignal.User.PushSubscription, lanDau = true;
     // Máy chủ báo đăng ký của máy này đã hỏng (Google từ chối) => xóa máy hỏng, bỏ đăng ký cũ, tải lại để đăng ký mới. Tối đa 1 lần / 6 giờ.
+    // Báo máy chủ "máy này đã mở lại": nếu có tin bị lỡ lúc điện thoại chưa nhận được thì gửi bù ngay (không đợi chu kỳ 5 phút)
+    var bu = function () { if (bu.d) return; bu.d = 1; try { fetch(doc('url') + '?tbbu=1', { keepalive: true, mode: 'no-cors' }); } catch (e) {} };
     var kiemTra = async function (id) {
       try {
         var now = Date.now();
@@ -333,17 +335,17 @@ OneSignalDeferred.push(async function (OneSignal) {
         else $('chuong').className = 'tatTb';
       } catch (x) { $('chuong').className = 'tatTb'; }
       lanDau = false;
-      if (!window.tbPronto && PS.optedIn && PS.id && !dongBo.kt) { dongBo.kt = 1; kiemTra(PS.id); }   // mở app trực tiếp (không qua đường vào web gốc): vẫn kiểm tra đăng ký
+      if (!window.tbPronto && PS.optedIn && PS.id && !dongBo.kt) { dongBo.kt = 1; bu(); kiemTra(PS.id); }   // mở app trực tiếp (không qua đường vào web gốc): vẫn kiểm tra đăng ký
       if (window.tbPronto && !dongBo.cho) {
         // Phải đợi SDK gửi xong lên máy chủ (tạo máy, gắn mã app) trước khi rời trang, nếu không đăng ký bị bỏ dở và tạo lại mỗi lần mở
         if (!PS.optedIn) window.tbPronto(false);
         else {
           dongBo.cho = 1; var sid0 = null, t0 = Date.now(), kt = $('kd').querySelector('p');
-          var xong = function () { clearInterval(w); window.tbPronto(true); };
+          var xong = function () { clearInterval(w); bu(); window.tbPronto(true); };
           var w = setInterval(function () {
             var id = PS.id, dt = Date.now() - t0;
             if (id && doc('tagid') === id) {                                                // máy này đã gắn mã app từ trước: hỏi máy chủ đăng ký còn tốt không (tối đa 2 giờ/lần), rồi vào
-              clearInterval(w); kiemTra(id).then(function (da) { if (!da) window.tbPronto(true); }); return;
+              clearInterval(w); bu(); kiemTra(id).then(function (da) { if (!da) window.tbPronto(true); }); return;
             }
             if (dt > 1500 && kt) kt.textContent = 'Đang kết nối thông báo…';
             if (id && dt > 8000) { ghi('tagid', id); return xong(); }                      // đã có mã máy và đã chờ đủ để gửi xong
