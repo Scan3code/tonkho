@@ -182,6 +182,7 @@ bang.onclick = function (e) {
   var a = e.target; while (a && a !== bang && !(a.getAttribute && a.getAttribute('data-d'))) a = a.parentNode;
   if (!a || a === bang) return; e.preventDefault();
   var d = a.getAttribute('data-d'); if (!bang.getAttribute('data-hub')) bang.hidden = true;
+  else if (d === 'tra' || d === 'loc') { a.style.background = 'rgba(56,189,248,.28)'; var pk = kd.querySelector('p'); if (pk) pk.textContent = 'Đang mở…'; bang.hidden = true; kd.hidden = false; kd.className = ''; }   // hiện màn chờ NGAY khi chạm, không để màn hình đứng im trong lúc web tải
   if (d === 'ds') moHop(); else doi(d);
 };
 
@@ -223,12 +224,13 @@ addEventListener('resize', function () { if (lan.style.left) { var r = lan.getBo
 
 // Menu của app (chỉ có ở app vỏ, web gốc không chứa bất kỳ đường dẫn nào sang web khác).
 // Vào menu bằng: nút Back từ web, hoặc giữ icon app (Tra tồn / Lọc KM / Hộp thư / Menu).
-var moMenu = function (hep) {   // hep = menu rút gọn (từ web Lọc KM): không có Tra tồn và Hộp thư
-  [].forEach.call(bang.querySelectorAll('a'), function (a) { var d = a.getAttribute('data-d'); a.style.display = (hep && (d === 'tra' || d === 'ds')) ? 'none' : ''; });
+var moMenu = function (hep) {   // menu của app luôn đủ: Tra tồn, Lọc KM, Hộp thư... (đây là app của bạn, mở được mọi web)
+  [].forEach.call(bang.querySelectorAll('a'), function (a) { var d = a.getAttribute('data-d'); a.style.display = ''; });
   kd.hidden = true; document.body.style.background = '#050b17';
   document.documentElement.style.setProperty('--z', 1);   // menu dùng cỡ chữ chuẩn
   var zt = bang.querySelectorAll('.tit'); if (zt[1]) zt[1].style.display = 'none'; var zm = bang.querySelector('.zm'); if (zm) zm.style.display = 'none';   // nút phóng/thu chỉ dùng ở kiểu nhúng
   bang.hidden = false; bang.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,320px);right:auto;bottom:auto';
+  bang.style.webkitBackdropFilter = bang.style.backdropFilter = 'none'; bang.style.background = '#0b1426'; bang.style.border = '1px solid #22305a';   // menu giữa màn hình: không làm mờ nền (làm mờ gây giật khi chạm)
   bang.setAttribute('data-hub', '1'); capNhat();
 };
 var vaoTheo = function (to) { if (to === 'ds') { kd.hidden = true; moHop(); } else if (to === 'tra' || to === 'loc') { if (!vaoGoc(to)) moMenu(); } else moMenu(to === 'km'); };
