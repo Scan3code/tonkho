@@ -28,7 +28,7 @@
 html,body{overscroll-behavior:none;margin:0;height:100%;background:#000;color:#e7ecf8;font:16px/1.45 -apple-system,Roboto,sans-serif}
 iframe.bi{visibility:hidden;pointer-events:none;z-index:-1}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
-#kd{position:fixed;inset:0;z-index:3;background:#02081c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .25s}
+#kd{position:fixed;inset:0;z-index:30;background:#02081c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .25s}
 #kd img{width:96px;height:96px;border-radius:22px;box-shadow:0 0 40px rgba(34,211,238,.35)}
 #kd p{margin:0;color:rgba(190,215,255,.7);font:500 14px/1 -apple-system,Roboto,sans-serif}
 #kd .vong{width:26px;height:26px;border:3px solid rgba(56,189,248,.25);border-top-color:#38bdf8;border-radius:50%;animation:qq .8s linear infinite}
@@ -117,7 +117,7 @@ var vuaKhung = function () {
   });
 };
 $('khung').className = 'web';
-var kd = $('kd'), anKd = function () { kd.className = 'xong'; setTimeout(function () { kd.hidden = true; }, 400); };
+var kd = $('kd'), kdT = 0, anKd = function () { kd.className = 'xong'; clearTimeout(kdT); kdT = setTimeout(function () { kd.hidden = true; }, 400); };
 if (qs.has('cd')) kd.hidden = true; else { $('khung').addEventListener('load', anKd); setTimeout(anKd, 9000); }
 vuaKhung(); addEventListener('resize', vuaKhung); addEventListener('orientationchange', function () { setTimeout(vuaKhung, 250); });
 var kmLink = (doc('km') || '').split('?')[0], traLink = doc('url').split('?')[0];
@@ -155,6 +155,8 @@ var moHop = function () {
   var d = linkCua(cur); if (!d) return;
   if (laTb || qs.has('cd')) return moLai(d + '?app=1&tb=ds');
   dongHop(); hop = document.createElement('iframe'); hop.className = 'lop'; hop.title = 'Hộp thư'; hop.src = d + '?app=1&tb=ds'; document.body.appendChild(hop);
+  // màn chờ phủ lên trên khung hộp thư cho đến khi hộp thư vẽ xong (trang báo tbReady; máy chủ cũ chưa báo thì gỡ sau khi khung tải xong 1,2 giây)
+  var pk = kd.querySelector('p'); if (pk) pk.textContent = 'Đang mở hộp thư…'; clearTimeout(kdT); kd.hidden = false; kd.className = ''; hop.addEventListener('load', function () { setTimeout(anKd, 1200); }); setTimeout(anKd, 9000);
 };
 var taoKhung = function (to) {   // tạo khung cho web 'to' (nếu chưa có), để ẩn
   if (web[to] || !linkCua(to)) return;
@@ -240,6 +242,7 @@ ch.onclick = moHop;
 // Trang thông báo nhờ app mở đường tắt (chỉ nhận từ Google, chỉ mở link của bạn)
 window.addEventListener('message', function (e) {
   if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)) return;
+  if (e.data && e.data.tbReady) { anKd(); return; }
   if (e.data && e.data.tbZoom) {   // chụm 2 ngón trong web: đổi độ rộng bố cục theo tay, thả tay thì nhớ lại
     var key = cur === 'loc' ? 'wk' : 'w', k = e.data.tbZoom;
     if (k === 'start') zLive = { to: cur, W0: parseInt(doc(key), 10) || parseInt(doc('w'), 10) || 1120, W: 0 }, zLive.W = zLive.W0;
