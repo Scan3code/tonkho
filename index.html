@@ -133,7 +133,7 @@ var vaoGoc = function (to) {   // địa chỉ thường của web, không kèm 
   if (document.readyState === 'complete') di(); else addEventListener('load', di, { once: true });
   return true;
 };
-var khungCu = function () { $('khung').src = duongVao(); };   // kiểu cũ (nhúng trong khung) khi không có link hoặc mở bằng ?khung=1
+var khungCu = function () { $('lan').hidden = laTb || qs.has('cd'); $('khung').src = duongVao(); };   // ở lại app (chưa bật thông báo): phải hiện nút 🔔 dù đang ở kiểu mở web gốc   // kiểu cũ (nhúng trong khung) khi không có link hoặc mở bằng ?khung=1
 tat.textContent = '⠿ Web';
 $('lan').hidden = laTb || qs.has('cd') || gocMode;
 var tbao = function (s) { var b = $('bao'); b.textContent = s; b.hidden = false; setTimeout(function () { b.hidden = true; }, 4000); };
