@@ -13,7 +13,7 @@
 </script>
 <title>Tồn SCFP</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-maskable-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="dns-prefetch" href="https://cdn.onesignal.com">
@@ -126,7 +126,7 @@ var dangLoc = cur === 'loc', web = {}; web[cur] = $('khung');  // mỗi web 1 kh
 var linkCua = function (w) { return w === 'loc' ? kmLink : traLink; };
 // Mở THẲNG web gốc (không nhúng trong khung): zoom, chạm, cuộn y hệt khi mở web bằng Chrome. Nút 🔔 ⠿ Web nằm sẵn trong web.
 var daDi = false;   // đã chuyển sang web gốc; khi quay lại app (Back / đóng tab web) thì hiện menu thay vì màn chờ
-var gocMode = doc('che') !== 'khung' && !qs.has('khung') && !qs.has('cd');
+var gocMode = doc('che') !== 'khung' && !qs.has('khung') && !qs.has('cd') && !(qs.has('pin') && !navigator.standalone);   // ?pin: mở trong Safari KHÔNG chuyển trang để iPhone lấy đúng icon khi Thêm vào MH chính; mở từ icon (standalone) thì chạy bình thường
 var vaoGoc = function (to) {   // địa chỉ thường của web, không kèm thông tin về web khác (web gốc không biết gì về các web còn lại)
   var dich = linkCua(to); if (!dich) return false;
   var di = function () { setTimeout(function () { daDi = true; location.href = dich + '?ap=1'; }, 0); };   // chuyển SAU khi trang nạp xong để nút Back quay về menu của app (nếu chuyển sớm, Chrome sẽ thay thế thay vì thêm lịch sử)
