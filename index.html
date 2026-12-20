@@ -63,7 +63,7 @@ a{color:#7dd3fc}
 <div id="kd"><img src="icon-192.png" alt=""><div class="vong"></div><p>Đang mở…</p></div>
 <iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
 <div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button></div>
-<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 20/12-B</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
+<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 20/12-C</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
 <div id="bao" hidden></div>
 <section id="cd" hidden>
   <h2>Cài đặt thông báo</h2>
@@ -248,10 +248,10 @@ window.addEventListener('message', function (e) {
   if (e.data && e.data.tbReady) { anKd(); return; }
   if (e.data && e.data.tbZoom) {   // chụm 2 ngón trong web: đổi độ rộng bố cục theo tay, thả tay thì nhớ lại
     var key = cur === 'loc' ? 'wk' : 'w', k = e.data.tbZoom;
-    if (k === 'start') zLive = { to: cur, W0: parseInt(doc(key), 10) || parseInt(doc('w'), 10) || 1120, W: 0 }, zLive.W = zLive.W0;
+    if (k === 'start') { zLive = { to: cur, W0: parseInt(doc(key), 10) || parseInt(doc('w'), 10) || 1120, W: 0 }; zLive.W = zLive.W0; if (web[cur] && web[cur].style.transform) web[cur].style.willChange = 'transform'; }
     else if (zLive && k === 'move') {   // đang chụm: chỉ co giãn hình (rẻ, không dựng lại trang) — thả tay mới đổi độ rộng bố cục
       zLive.q = Math.max(0.5, Math.min(2.5, e.data.r || 1));
-      if (!zLive.r) zLive.r = requestAnimationFrame(function () { if (zLive) { zLive.r = 0; var k2 = web[zLive.to]; if (k2 && k2.style.transform) { k2.style.transform = 'scale(' + (innerWidth / zLive.W0 * zLive.q) + ')'; } } });
+      if (!zLive.r) zLive.r = requestAnimationFrame(function () { if (zLive) { zLive.r = 0; var k2 = web[zLive.to]; if (k2 && k2.style.transform) { var z3 = innerWidth / zLive.W0 * zLive.q; k2.style.transform = 'scale3d(' + z3 + ',' + z3 + ',1)'; } } });
     }
     else if (zLive && k === 'end') { zLive.W = Math.round(Math.min(1800, Math.max(400, zLive.W0 / (zLive.q || 1)))); ghi(key, String(zLive.W)); zLive = null; vuaKhung(); }
     return;
