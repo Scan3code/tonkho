@@ -63,7 +63,7 @@ a{color:#7dd3fc}
 <div id="kd"><img src="icon-192.png" alt=""><div class="vong"></div><p>Đang mở…</p></div>
 <iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
 <div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button></div>
-<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 22/12-D</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
+<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 22/12-E</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
 <div id="bao" hidden></div>
 <section id="cd" hidden>
   <h2>Cài đặt thông báo</h2>
@@ -150,6 +150,8 @@ var moApp = function (url) {
   else location.href = url;
 };
 var bang = $('bang');
+// App Android: thêm mục web riêng (link do app Android giữ, KHÔNG nằm trong GitHub; iPhone không có mục này)
+if (NATIVE) { try { var ex = JSON.parse(SCFPNative.extra() || 'null'); if (ex && ex.url) { window.EXTRA = ex; var ax = document.createElement('a'); ax.href = '#'; ax.setAttribute('data-d', 'x1'); ax.innerHTML = '<i>' + ex.icon + '</i><span>' + ex.label + '<small>Chỉ có trên app Android</small></span>'; var la = [].slice.call(bang.querySelectorAll('a')).pop(); la.parentNode.insertBefore(ax, la.nextSibling); } } catch (e) {} }
 var capNhat = function () { [].forEach.call(bang.querySelectorAll('a'), function (a) { var d = a.getAttribute('data-d'); a.className = (d === cur) ? 'on' : ''; }); };
 // Hộp thư: phủ lên trên web đang mở (không làm mất trạng thái web bên dưới)
 var hop = null;
@@ -167,7 +169,8 @@ var taoKhung = function (to) {   // tạo khung cho web 'to' (nếu chưa có), 
   n.setAttribute('allow', $('khung').getAttribute('allow')); n.src = linkCua(to) + '?app=1';
   document.body.insertBefore(n, $('khung').nextSibling); web[to] = n; vuaKhung();
 };
-var doi = function (to) {   // to: 'tra' | 'loc' | 'scan' | 'scan2'
+var doi = function (to) {
+  if (to === 'x1') { if (window.EXTRA) location.href = window.EXTRA.url; return; }   // to: 'tra' | 'loc' | 'scan' | 'scan2'
   if (APPS[to]) return moApp(APPS[to]);
   if (to !== 'tra' && to !== 'loc') return;
   var dich = linkCua(to);
