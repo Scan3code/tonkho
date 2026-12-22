@@ -63,7 +63,7 @@ a{color:#7dd3fc}
 <div id="kd"><img src="icon-192.png" alt=""><div class="vong"></div><p>Đang mở…</p></div>
 <iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
 <div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button></div>
-<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 20/12-C</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
+<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 22/12-A</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
 <div id="bao" hidden></div>
 <section id="cd" hidden>
   <h2>Cài đặt thông báo</h2>
@@ -85,6 +85,8 @@ var $ = function (i) { return document.getElementById(i); };
 function doc(k) { var v = ''; try { v = localStorage.getItem('scfp_' + k) || ''; } catch (e) {} return v || (k === 'url' ? LINK : ''); }
 function ghi(k, v) { try { localStorage.setItem('scfp_' + k, v); } catch (e) {} }
 var UID = doc('u'); if (!UID) { try { UID = 'u' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-3); localStorage.setItem('scfp_u', UID); } catch (e) { UID = 'u' + Math.random().toString(36).slice(2, 12); } }   // mã riêng của máy này (giữ nguyên dù đăng ký thông báo bị tạo lại) để gửi bù đúng tin máy này đã lỡ
+var NATIVE = !!window.SCFPNative;   // chạy trong app Android riêng (WebView): thông báo do app lo, vỏ này bỏ qua phần web push
+if (NATIVE) { try { SCFPNative.setUid(UID); } catch (e) {} try { fetch(doc('url') + '?tbbu=1&u=' + encodeURIComponent(UID), { keepalive: true, mode: 'no-cors' }); } catch (e) {} }
 function bao(s) { $('tt').textContent = s; }
 var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
 var daCai = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -249,11 +251,13 @@ window.addEventListener('message', function (e) {
   if (e.data && e.data.tbZoom) {   // chụm 2 ngón trong web: đổi độ rộng bố cục theo tay, thả tay thì nhớ lại
     var key = cur === 'loc' ? 'wk' : 'w', k = e.data.tbZoom;
     if (k === 'start') { zLive = { to: cur, W0: parseInt(doc(key), 10) || parseInt(doc('w'), 10) || 1120, W: 0 }; zLive.W = zLive.W0; if (web[cur] && web[cur].style.transform) web[cur].style.willChange = 'transform'; }
-    else if (zLive && k === 'move') {   // đang chụm: chỉ co giãn hình (rẻ, không dựng lại trang) — thả tay mới đổi độ rộng bố cục
+    else if (zLive && k === 'move') {   // iPhone vẽ lại trang rất nặng nên không phóng thử khi đang chụm: chỉ hiện % rồi áp dụng 1 lần khi thả tay (mượt, không giật)
       zLive.q = Math.max(0.5, Math.min(2.5, e.data.r || 1));
-      if (!zLive.r) zLive.r = requestAnimationFrame(function () { if (zLive) { zLive.r = 0; var k2 = web[zLive.to]; if (k2 && k2.style.transform) { var z3 = innerWidth / zLive.W0 * zLive.q; k2.style.transform = 'scale3d(' + z3 + ',' + z3 + ',1)'; } } });
+      var bd = document.getElementById('zbd');
+      if (!bd) { bd = document.createElement('div'); bd.id = 'zbd'; bd.style.cssText = 'position:fixed;top:40%;left:50%;transform:translateX(-50%);z-index:40;background:rgba(10,16,32,.88);color:#7dd3fc;font:700 22px -apple-system,Roboto,sans-serif;padding:10px 20px;border-radius:14px;pointer-events:none'; document.body.appendChild(bd); }
+      bd.textContent = '🔍 ' + Math.round(zLive.q * 100) + '%';
     }
-    else if (zLive && k === 'end') { zLive.W = Math.round(Math.min(1800, Math.max(400, zLive.W0 / (zLive.q || 1)))); ghi(key, String(zLive.W)); zLive = null; vuaKhung(); }
+    else if (zLive && k === 'end') { var bd2 = document.getElementById('zbd'); if (bd2) bd2.remove(); zLive.W = Math.round(Math.min(1800, Math.max(400, zLive.W0 / (zLive.q || 1)))); ghi(key, String(zLive.W)); zLive = null; vuaKhung(); }
     return;
   }
   var to = e.data && (e.data.tbGo || (e.data.tbHome === 1 ? 'tra' : ''));
@@ -276,7 +280,7 @@ $('cai').onclick = function () { if (hoan) { hoan.prompt(); hoan = null; $('cai'
 
 // 3. Thông báo đẩy (OneSignal)
 // Tải SDK thông báo SAU khi web đã hiện (không tranh băng thông với web tra tồn)
-var nap = function () { if (nap.da) return; nap.da = 1;
+var nap = function () { if (nap.da || NATIVE) return; nap.da = 1;
   var tai = function () { var s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s); };
   // Tự chữa: lần mở trước phát hiện đăng ký bị Google báo hỏng => xóa dữ liệu đăng ký cũ của SDK TRƯỚC khi nạp SDK, để nó tạo đăng ký mới
   if (doc('heal') === '1') {
@@ -305,6 +309,7 @@ else if (gocMode && !laTb) {   // khởi động: vào thẳng web gốc; mỗi 
   window.addEventListener('focus', function () { if (daDi) { daDi = false; moMenu(); } });     // bấm Back từ web quay về app => hiện menu
   if (qs.get('to')) { vao.d = 1; vaoTheo(qs.get('to')); }                              // lối tắt giữ icon app
   else if (navT === 'back_forward') { vao.d = 1; moMenu(); }
+  else if (NATIVE) vao(true);
   else { nap(); setTimeout(function () { if (!sdk) vao(true); }, 6000); setTimeout(function () { vao(true); }, 20000); }   // mỗi lần mở app: kiểm tra đăng ký nhận thông báo rồi vào web (lần đầu của mỗi máy chờ ~8 giây, các lần sau gần như ngay)
 }
 else { $('khung').addEventListener('load', function () { setTimeout(nap, 600); }); setTimeout(nap, 7000); }
