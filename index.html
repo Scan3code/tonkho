@@ -79,7 +79,7 @@ a{color:#7dd3fc}
 <div id="kd"><img src="icon-192.png" alt=""><div class="vong"></div><p>Đang mở…</p></div>
 <iframe id="khung" title="Tra tồn kho" allow="camera *; microphone *; clipboard-write *; clipboard-read *; fullscreen *; screen-wake-lock *; geolocation *"></iframe>
 <div id="lan" hidden><button class="tron" id="chuong" aria-label="Thông báo">🔔</button><button id="tat"></button></div>
-<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 23/12-D</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
+<div id="bang" hidden><div class="tit">Chuyển nhanh <span style="opacity:.6;text-transform:none;letter-spacing:0">· bản 23/12-E</span></div><a href="#" data-d="tra"><i>🏠</i><span>Tra tồn<small>Web tra tồn SCFP</small></span></a><a href="#" data-d="loc"><i>🧾</i><span>Lọc KM<small>Lọc thông báo khuyến mãi</small></span></a><a href="#" data-d="scan"><i>📊</i><span>Bảng giá A3/A4/A6<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="scan2"><i>📷</i><span>SCAN GI<small>Mở app đã cài trên máy</small></span></a><a href="#" data-d="ds"><i>📥</i><span>Hộp thư<small>Xem lại thông báo</small></span></a><div class="tit" style="margin-top:calc(var(--z,1)*10px)">Phóng to / thu nhỏ web đang xem</div><div class="zm"><button data-z="out">🔍－ Nhỏ lại</button><button data-z="in">🔍＋ Phóng to</button></div></div>
 <div id="bao" hidden></div>
 <section id="cd" hidden>
   <h2>Cài đặt thông báo</h2>
@@ -307,7 +307,7 @@ var moQuat = function () {
   xoe($('tat'), [['🏠', 'Tra tồn', function () { doi('tra'); }], ['🧾', 'Lọc KM', function () { doi('loc'); }], ['📊', 'Bảng giá', function () { doi('scan'); }], ['📷', 'SCAN GI', function () { doi('scan2'); }]], 122, 72);
 };
 // Các loại tin (xếp theo tiêu đề)
-var LOAI = [['', '📥', 'Tất cả'], ['ton', '📦', 'Tồn kho'], ['nhap', '📈', 'Hàng nhập'], ['don', '🚚', 'Đơn hàng'], ['km', '🏷️', 'KM'], ['khac', '🔔', 'Khác']];
+var LOAI = [['', '📥', 'Tất cả'], ['ton', '📦', 'Tồn kho'], ['nhap', '📈', 'Hàng nhập'], ['don', '🚚', 'Đơn hàng'], ['km', '🏷️', 'KM']];
 var loaiCua = function (t) {
   t = String(t);
   if (/^(🧾|🚚)|^⚠️ Đơn/.test(t)) return 'don';
@@ -319,7 +319,7 @@ var loaiCua = function (t) {
 var theoLoai = function (ds, k) { return k ? ds.filter(function (x) { return loaiCua(x.t) === k; }) : ds; };
 var soLoai = function (k) { var d = docTin() || []; return theoLoai(tinGan(), k).filter(function (x) { return d.indexOf(x.id) < 0; }).length; };
 var moQuatLoai = function () {
-  var n = xoe(ch, LOAI.map(function (l) { return [l[1], l[2], function () { moDs(l[0]); }, soLoai(l[0]), l[0] || 'all']; }), 172, 80);
+  var n = xoe(ch, LOAI.map(function (l) { return [l[1], l[2], function () { moDs(l[0]); }, soLoai(l[0]), l[0] || 'all']; }), 150, 80);
   taiDs().then(function () {
     if (noi === n) LOAI.forEach(function (l) { var b = n.querySelector('[data-k="' + (l[0] || 'all') + '"]'); if (b) datSo(b, soLoai(l[0])); });
   }).catch(function () {});
@@ -340,7 +340,8 @@ var docTin = function () { try { return JSON.parse(localStorage.getItem('tb_doc'
 var luuDoc = function (a) { try { localStorage.setItem('tb_doc', JSON.stringify(a.slice(-200))); } catch (e) {} };
 var tinCu = []; try { tinCu = JSON.parse(localStorage.getItem('tb_ds') || '[]'); } catch (e) {}
 var ngay = function (lui) { var t = new Date(); t.setDate(t.getDate() - lui); return ('0' + t.getDate()).slice(-2) + '/' + ('0' + (t.getMonth() + 1)).slice(-2); };
-var tinGan = function () { var a = ngay(0), b = ngay(1); return tinCu.filter(function (x) { var g = String(x.gio); return g.indexOf(a) === 0 || g.indexOf(b) === 0; }); };   // chuông chỉ hiện hôm nay + hôm qua
+var laThu = function (t) { return /^(🧪|🔧|🔔 Thử)/.test(String(t)); };   // tin thử không hiện ở chuông
+var tinGan = function () { var a = ngay(0), b = ngay(1); return tinCu.filter(function (x) { var g = String(x.gio); return (g.indexOf(a) === 0 || g.indexOf(b) === 0) && !laThu(x.t); }); };   // chuông chỉ hiện hôm nay + hôm qua
 var soMoi = function () {
   var d = docTin() || [], so = tinGan().filter(function (x) { return d.indexOf(x.id) < 0; }).length;
   var h = $('soTin'); if (!h) { h = document.createElement('b'); h.id = 'soTin'; ch.appendChild(h); }
